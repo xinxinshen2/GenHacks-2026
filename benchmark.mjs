@@ -14,7 +14,7 @@ try{
   for(const s of scenarios){
    const r=await investigate(base,s.id);
    raw.push(r);
-   rows.push({repeat,scenario:s.id,expectedBarrier:s.fault,staticFlag:r.before.staticAudit.violationCount>0,journeyFlag:r.before.barrier,mousePass:r.before.mouse.pass,keyboardPass:r.before.keyboard.pass,verified:r.repair.verified,regression:r.repair.regression,mouseMs:r.before.mouse.durationMs,keyboardMs:r.before.keyboard.durationMs});
+   rows.push({repeat,scenario:s.id,expectedBarrier:s.fault,staticFlag:r.before.staticAudit.violationCount>0,journeyFlag:r.before.barrier,mousePass:r.before.mouse.pass,keyboardPass:r.before.keyboard.pass,verified:r.repair.verified,candidateVerified:r.repair.candidateVerified,repairStrategy:r.repair.strategy,regression:r.repair.regression,mouseMs:r.before.mouse.durationMs,keyboardMs:r.before.keyboard.durationMs});
   }
  }
  function metrics(key){
@@ -24,7 +24,7 @@ try{
   const tn=rows.filter(r=>!r.expectedBarrier&&!r[key]).length;
   return {tp,fp,fn,tn,precision:tp+fp?tp/(tp+fp):null,recall:tp+fn?tp/(tp+fn):null};
  }
- const report={generatedAt:new Date().toISOString(),repeats,fixtureCount:scenarios.length,staticProxy:metrics('staticFlag'),differential:metrics('journeyFlag'),repairRate:rows.filter(r=>r.expectedBarrier&&r.verified).length/rows.filter(r=>r.expectedBarrier).length,regressions:rows.filter(r=>r.regression).length,rows,limitations:'Synthetic known defects only. Static flag is any axe violation, not a category-matched detector; comparison is exploratory. Repeats are not independent scenarios.'};
+ const report={generatedAt:new Date().toISOString(),repeats,fixtureCount:scenarios.length,staticProxy:metrics('staticFlag'),differential:metrics('journeyFlag'),repairRate:rows.filter(r=>r.expectedBarrier&&r.verified).length/rows.filter(r=>r.expectedBarrier).length,runtimeCandidates:rows.filter(r=>r.candidateVerified!==null).length,runtimeVerified:rows.filter(r=>r.candidateVerified===true).length,regressions:rows.filter(r=>r.regression).length,rows,limitations:'Synthetic known defects across five related form templates only; not 25 independent defect types. Static flag is any axe violation, not a category-matched detector; comparison is exploratory. Repeats are not independent scenarios.'};
  await mkdir('results',{recursive:true});
  await writeFile('results/benchmark.json',JSON.stringify(report,null,2));
  await writeFile('results/evidence.json',JSON.stringify(raw));
