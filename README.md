@@ -1,6 +1,6 @@
 # EqualFlow — Accessibility Evidence Lab
 
-GenHacks 2026 entry, V2. EqualFlow compares a mouse journey with a keyboard-only journey, locates the first observed task barrier, applies a controlled fixture repair, and replays both paths to verify the outcome. It is an experimental accessibility regression tool, not a WCAG certification service.
+GenHacks 2026 entry, V3. EqualFlow compares a mouse journey with a keyboard-only journey, locates the first observed task barrier, proposes a constrained repair, and replays both paths to verify the outcome. It is an experimental accessibility regression tool, not a WCAG certification service.
 
 ## Run locally (Windows, macOS or Linux)
 
@@ -40,16 +40,16 @@ The test suite executes Chromium against 26 controlled fixtures spanning scholar
 - Independent browser contexts for mouse and keyboard journeys.
 - Actual task-state assertions, first failure localization, focus traces and screenshots.
 - axe-core WCAG-tagged automated audit.
-- Evidence-selected runtime patches for custom button keyboard semantics; known fixture replacement for unsupported repairs. Both paths are replayed.
+- Evidence-selected runtime patches and verified HTML source changes for custom buttons; known fixture replacement for unsupported repairs. Both paths are replayed, and source changes are exportable.
 - Optional local LLM planning from live DOM controls, validated against observed controls and independent assertions; optional evidence explanation.
-- Local-only server, controlled fixtures only; arbitrary external sites and automated source patches are intentionally not supported yet.
+- Local-only server, controlled fixtures only; arbitrary external sites and automatic modification of repository files are intentionally not supported.
 
-The runtime repair is a deterministic constrained candidate, not AI-generated source code. Reference fixture repairs are explicitly labelled. The 26 related synthetic fixtures are not a statistically representative benchmark. A wrong but valid model-selected control can fail the independent assertion. If both journeys fail, the result is inconclusive, not an isolated keyboard barrier. The planner cannot modify the oracle or execute arbitrary code. A passing task does not prove full accessibility. The static baseline counts any axe violation, so its comparison with task barriers is exploratory rather than a category-matched evaluation.
+Runtime and HTML source repairs are deterministic constrained candidates, not AI-generated source code. The source candidate is replayed by intercepting the fixture response in isolated browser contexts; it is not automatically applied to project files. Reference fixture repairs are explicitly labelled. The 26 related synthetic fixtures are not a statistically representative benchmark. A wrong but valid model-selected control can fail the independent assertion. If both journeys fail, the result is inconclusive, not an isolated keyboard barrier. The planner cannot modify the oracle or execute arbitrary code. A passing task does not prove full accessibility. The static baseline counts any axe violation, so its comparison with task barriers is exploratory rather than a category-matched evaluation.
 
 ## Development roadmap
 
 1. Expand to independent multi-page holdout journeys.
-2. Add source-code patch proposals with human approval.
+2. Extend source-code patch proposals to more defect classes and repository workflows.
 3. Develop independent regression checks and holdout scenarios.
 4. Publish reproducible benchmark results, demo and deployment instructions.
 
