@@ -24,7 +24,7 @@ $env:OLLAMA_MODEL = "your-installed-model"
 npm start
 ```
 
-Select the AI planning checkbox to request model-based planning; an invalid or unavailable model response falls back to the trusted reference plan and is labelled. Without Ollama, all browser testing and repair verification still work. Model explanations are advisory and not used to determine test outcomes. No paid API is required.
+The model sees initially visible controls; dynamically revealed steps may require the reference fallback. Select the AI planning checkbox to request model-based planning; an invalid or unavailable model response falls back to the trusted reference plan and is labelled. Without Ollama, all browser testing and repair verification still work. Model explanations are advisory and not used to determine test outcomes. No paid API is required.
 
 ## Real verification
 
@@ -33,7 +33,7 @@ npm test
 npm run benchmark
 ```
 
-The test suite executes Chromium against 26 controlled fixtures spanning scholarship, clinic, checkout, public service, and career forms; five related variants per domain plus a shared application-failure control. The benchmark writes measured results and raw evidence to `results/`. GitHub Actions is configured to run these commands and upload the evidence. Results are not pre-populated or claimed before execution.
+The test suite executes Chromium against 32 controlled fixtures spanning scholarship, clinic, checkout, public service, and career forms; five related variants per domain plus a shared application-failure control and six additional cases (consent dialog, notification preferences, and onboarding wizard). The benchmark writes measured results and raw evidence to `results/`. GitHub Actions is configured to run these commands and upload the evidence. Results are not pre-populated or claimed before execution.
 
 ## Scope
 
@@ -44,11 +44,11 @@ The test suite executes Chromium against 26 controlled fixtures spanning scholar
 - Optional local LLM planning from live DOM controls, validated against observed controls and independent assertions; optional evidence explanation.
 - Local-only server, controlled fixtures only; arbitrary external sites and automatic modification of repository files are intentionally not supported.
 
-Runtime and HTML source repairs are deterministic constrained candidates, not AI-generated source code. The source candidate is replayed by intercepting the fixture response in isolated browser contexts; it is not automatically applied to project files. Reference fixture repairs are explicitly labelled. The 26 related synthetic fixtures are not a statistically representative benchmark. A wrong but valid model-selected control can fail the independent assertion. If both journeys fail, the result is inconclusive, not an isolated keyboard barrier. The planner cannot modify the oracle or execute arbitrary code. A passing task does not prove full accessibility. The static baseline counts any axe violation, so its comparison with task barriers is exploratory rather than a category-matched evaluation.
+Runtime and HTML source repairs are deterministic constrained candidates, not AI-generated source code. The source candidate is replayed by intercepting the fixture response in isolated browser contexts; it is not automatically applied to project files. Reference fixture repairs are explicitly labelled. The 32 synthetic fixtures are not a statistically representative benchmark. A wrong but valid model-selected control can fail the independent assertion. If both journeys fail, the result is inconclusive, not an isolated keyboard barrier. The planner cannot modify the oracle or execute arbitrary code. A passing task does not prove full accessibility. The static baseline counts any axe violation, so its comparison with task barriers is exploratory rather than a category-matched evaluation.
 
 ## Development roadmap
 
-1. Expand to independent multi-page holdout journeys.
+1. Expand to externally authored, blinded multi-page journeys. The current six holdouts are structurally distinct synthetic cases, not blind external tests.
 2. Extend source-code patch proposals to more defect classes and repository workflows.
 3. Develop independent regression checks and holdout scenarios.
 4. Publish reproducible benchmark results, demo and deployment instructions.
