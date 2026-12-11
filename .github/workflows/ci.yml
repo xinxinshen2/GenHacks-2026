@@ -1,5 +1,8 @@
 name: Browser verification
 on: [push, pull_request, workflow_dispatch]
+concurrency:
+  group: browser-verification-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   test:
     runs-on: ubuntu-latest
