@@ -20,7 +20,8 @@ test('real browser detects seeded barriers and verifies repairs', {timeout:30000
    if(s.mouseExpected===false){assert.equal(r.before.outcome,'inconclusive-both-fail');assert.equal(r.repair.strategy,'Not attempted');}
    assert.ok(r.before.keyboard.trace.length>0);
    assert.equal(r.plan.source,'contract');
-   if(s.fault&&!s.id.endsWith('trap'))assert.equal(r.repair.candidateVerified,true,s.id+' runtime patch');
+   if(s.fault&&!s.id.endsWith('trap')){assert.equal(r.repair.candidateVerified,true,s.id+' runtime patch');assert.equal(r.repair.sourceVerified,true,s.id+' source patch');assert.equal(r.repair.strategy,'Verified source patch');assert.match(r.repair.sourcePatch.replacement,/<button\b/);}
+   if(!s.fault||s.id.endsWith('trap'))assert.equal(r.repair.sourceVerified,null);
    if(s.id.endsWith('trap'))assert.equal(r.repair.candidateVerified,null);
   }
   const bad=await fetch(base+'/api/investigate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scenario:'unknown'})});
