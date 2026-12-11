@@ -32,7 +32,7 @@ export function createApp(){
     busy=true;
     try{
       const base='http://127.0.0.1:'+req.socket.localPort;
-      const result=await investigate(base,id);
+      const result=await investigate(base,id,{useAI:req.body?.useAI===true});
       result.ai=await explain(result);
       res.json(result);
     }catch(e){console.error(e);res.status(500).json({error:'Investigation failed. Check the server log and Playwright installation.'});}
