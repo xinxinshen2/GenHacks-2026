@@ -1,7 +1,8 @@
 import { chromium } from 'playwright';
 import axe from 'axe-core';
-import {getTask,getScenario} from './fixtures.mjs';
+import {getTask,getScenario,fixture} from './fixtures.mjs';
 import {planJourney} from './planner.mjs';
+import {proposeSourceRepair} from './source-repair.mjs';
 import {performance} from 'node:perf_hooks';
 
 async function active(page){
@@ -17,14 +18,18 @@ async function reach(page,id,trace){
   }
   return false;
 }
+async function navigate(page,url,patch){
+ if(patch?.html)await page.route(url,route=>route.fulfill({status:200,contentType:'text/html; charset=utf-8',body:patch.html}));
+ await page.goto(url,{waitUntil:'domcontentloaded',timeout:10000});
+ if(patch&&!patch.html)await applyPatch(page,patch);
+}
 async function runPath(browser,url,mode,task,patch=null){
   const context=await browser.newContext({viewport:{width:900,height:680}});
   const page=await context.newPage();
   const start=performance.now(),steps=[],trace=[];
   let screenshot=null;
   try{
-    await page.goto(url,{waitUntil:'domcontentloaded',timeout:10000});
-    if(patch)await applyPatch(page,patch);
+    await navigate(page,url,patch);
     for(const step of task){
       const t=performance.now();
       let reason=null,observed=null;
@@ -56,8 +61,7 @@ async function runPath(browser,url,mode,task,patch=null){
 async function audit(browser,url,patch=null){
   const page=await browser.newPage();
   try{
-    await page.goto(url,{waitUntil:'domcontentloaded',timeout:10000});
-    if(patch)await applyPatch(page,patch);
+    await navigate(page,url,patch);
     await page.evaluate(axe.source);
     const result=await page.evaluate(async()=>await window.axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}}));
     return {violationCount:result.violations.length,violations:result.violations.map(v=>({id:v.id,impact:v.impact,description:v.description,helpUrl:v.helpUrl,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}))};
@@ -105,14 +109,22 @@ export async function investigate(base,id,{useAI=false}={}){
   }finally{await planningPage.close();}
   const before=await compare(browser,url,plan.steps);
   const candidate=proposePatch(before,plan.controls);
-  let attempt=null;
+  let attempt=null,sourceAttempt=null;
   if(candidate){
    const replay=await compare(browser,url,plan.steps,candidate);
    attempt={candidate,replay,verified:replay.mouse.pass&&replay.keyboard.pass};
   }
+  if(candidate){
+   const source=proposeSourceRepair(fixture(id),candidate);
+   if(source){
+    const replay=await compare(browser,url,plan.steps,source);
+    const {html,...change}=source;
+    sourceAttempt={change,replay,verified:replay.mouse.pass&&replay.keyboard.pass};
+   }
+  }
   // A known fixture replacement remains an explicitly labelled reference repair.
-  const after=!before.barrier?before:attempt?.verified?attempt.replay:await compare(browser,url+'?repaired=1',plan.steps);
-  const strategy=!before.barrier?'Not attempted':attempt?.verified?'Evidence-selected runtime patch':'Controlled fixture repair';
-  return {schemaVersion:2,scenario:id,generatedAt:new Date().toISOString(),plan,before,after,repair:{strategy,description:!before.barrier?'No isolated keyboard barrier established.':attempt?.verified?candidate.rationale:scenario.repair,candidate,candidateVerified:attempt?.verified??null,candidateAttempt:attempt?.verified?null:attempt,verified:before.barrier&&after.mouse.pass&&after.keyboard.pass,regression:before.mouse.pass&&!after.mouse.pass},limitations:['Controlled local fixtures only','This task checks keyboard completion, not full WCAG compliance','Runtime patches are constrained and not source-code edits; reference repairs are known fixture replacements','AI chooses observed controls; independent task assertions and input values remain fixed']};
+  const after=!before.barrier?before:sourceAttempt?.verified?sourceAttempt.replay:attempt?.verified?attempt.replay:await compare(browser,url+'?repaired=1',plan.steps);
+  const strategy=!before.barrier?'Not attempted':sourceAttempt?.verified?'Verified source patch':attempt?.verified?'Evidence-selected runtime patch':'Controlled fixture repair';
+  return {schemaVersion:3,scenario:id,generatedAt:new Date().toISOString(),plan,before,after,repair:{strategy,description:!before.barrier?'No isolated keyboard barrier established.':attempt?.verified?candidate.rationale:scenario.repair,candidate,sourcePatch:sourceAttempt?.change??null,sourceVerified:sourceAttempt?.verified??null,sourceAttempt:sourceAttempt?.verified?null:sourceAttempt,candidateVerified:attempt?.verified??null,candidateAttempt:attempt?.verified?null:attempt,verified:before.barrier&&after.mouse.pass&&after.keyboard.pass,regression:before.mouse.pass&&!after.mouse.pass},limitations:['Controlled local fixtures only','This task checks keyboard completion, not full WCAG compliance','Source patches are deterministic, restricted to fixture HTML, and never written back automatically; runtime and reference repairs are separately identified','AI chooses observed controls; independent task assertions and input values remain fixed']};
  }finally{await browser.close();}
 }
