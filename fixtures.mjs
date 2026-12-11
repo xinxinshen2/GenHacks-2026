@@ -8,6 +8,7 @@ export const scenarios = [
 export const getScenario = id => scenarios.find(s=>s.id===id);
 export function fixture(id, repaired=false){
   if(!getScenario(id)) throw new Error('Unknown scenario');
+  if(getScenario(id).domain)return domainFixture(getScenario(id),repaired);
   const defect = repaired ? 'clean' : id;
   const course = defect==='unfocusable' ? '<div id="course" role="button" class="action">Select Software Engineering</div>' : defect==='activation' ? '<div id="course" role="button" tabindex="0" class="action">Select Software Engineering</div>' : '<button id="course" type="button">Select Software Engineering</button>';
   const submit = defect==='submit' ? '<div role="button" id="submit" class="action">Submit application</div>' : '<button id="submit" type="button">Submit application</button>';
@@ -18,3 +19,34 @@ export const task = [
   {id:'course',label:'Select programme',kind:'activate',assert:{selector:'#selection',property:'textContent',equals:'Software Engineering selected'}},
   {id:'submit',label:'Submit application',kind:'activate',assert:{selector:'#result',property:'textContent',equals:'Application submitted'}}
 ];
+
+const domains=[
+ {id:'clinic',title:'Clinic appointment',field:'Patient name',choice:'Morning appointment',action:'Confirm booking',done:'Appointment confirmed',value:'Alex Patient'},
+ {id:'checkout',title:'Accessible checkout',field:'Recipient name',choice:'Standard delivery',action:'Place order',done:'Order placed',value:'Alex Shopper'},
+ {id:'service',title:'Public service request',field:'Applicant name',choice:'Road maintenance',action:'Send request',done:'Request submitted',value:'Alex Citizen'},
+ {id:'career',title:'Job application',field:'Candidate name',choice:'Software internship',action:'Send application',done:'Application received',value:'Alex Candidate'}
+];
+const variants=[
+ {id:'unfocusable',name:'Unreachable choice',fault:true,repair:'Restore keyboard focus and activation to the custom choice control.'},
+ {id:'activation',name:'Mouse-only choice',fault:true,repair:'Provide native-equivalent keyboard activation.'},
+ {id:'trap',name:'Focus trap',fault:true,repair:'Remove the blocking Tab handler.'},
+ {id:'submit',name:'Unreachable submit',fault:true,repair:'Restore keyboard access to the submit control.'},
+ {id:'clean',name:'Accessible control',fault:false,repair:'No repair required.'}
+];
+for(const d of domains)for(const v of variants)scenarios.push({id:d.id+'-'+v.id,name:d.title+' · '+v.name,description:'Complete '+d.title.toLowerCase()+' with the same task contract in both interaction modes.',fault:v.fault,repair:v.repair,domain:d.id,variant:v.id});
+export function getTask(id){
+ const d=domains.find(x=>id.startsWith(x.id+'-'));
+ if(!d)return task;
+ return [
+  {id:'identity',label:'Enter '+d.field.toLowerCase(),kind:'text',value:d.value,assert:{selector:'#identity',property:'value',equals:d.value}},
+  {id:'option',label:'Choose '+d.choice,kind:'activate',assert:{selector:'#selection',property:'textContent',equals:d.choice+' selected'}},
+  {id:'review',label:'Review details',kind:'activate',assert:{selector:'#review-status',property:'textContent',equals:'Details reviewed'}},
+  {id:'confirm',label:d.action,kind:'activate',assert:{selector:'#result',property:'textContent',equals:d.done}}
+ ];
+}
+function domainFixture(s,repaired){
+ const d=domains.find(x=>x.id===s.domain),v=repaired?'clean':s.variant;
+ const choice=v==='unfocusable'||v==='activation'?'<div id="option" role="button" '+(v==='activation'?'tabindex="0"':'')+' class="action">'+d.choice+'</div>':'<button id="option" type="button">'+d.choice+'</button>';
+ const confirm=v==='submit'?'<div id="confirm" role="button" class="action">'+d.action+'</div>':'<button id="confirm" type="button">'+d.action+'</button>';
+ return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>'+d.title+'</title><style>body{font:17px system-ui;background:#eef3f6;padding:32px;color:#19323f}main{max-width:500px;margin:auto;background:white;border-radius:14px;padding:24px}label,input,button,.action{display:block;margin:10px 0}input,button,.action{font:inherit;padding:10px;border-radius:6px;border:1px solid #536b77}button,.action{background:#164f70;color:white;cursor:pointer}*:focus-visible{outline:3px solid #a55000;outline-offset:4px}</style></head><body><main><h1>'+d.title+'</h1><label for="identity">'+d.field+'</label><input id="identity">'+choice+'<p id="selection" role="status">No option selected</p><button id="review" type="button">Review details</button><p id="review-status" role="status">Not reviewed</p>'+confirm+'<p id="result" role="status"></p></main><script>const q=id=>document.getElementById(id);let selected=false,reviewed=false;q("option").addEventListener("click",()=>{selected=true;q("selection").textContent='+JSON.stringify(d.choice+' selected')+'});q("review").addEventListener("click",()=>{reviewed=Boolean(q("identity").value.trim()&&selected);q("review-status").textContent=reviewed?"Details reviewed":"Missing details"});q("confirm").addEventListener("click",()=>{q("result").textContent=reviewed?'+JSON.stringify(d.done)+':"Incomplete"});'+(v==='trap'?'q("identity").addEventListener("keydown",e=>{if(e.key==="Tab"&&!e.shiftKey)e.preventDefault()});':'')+'</script></body></html>';
+}
