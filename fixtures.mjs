@@ -1,3 +1,4 @@
+import {holdoutScenarios,holdoutFixture,holdoutTask} from './holdouts.mjs';
 export const scenarios = [
   {id:'unfocusable',name:'Unreachable course selector',description:'A custom course selector is not in the tab order.',fault:true,repair:'Use a native button so it participates in the tab order.'},
   {id:'activation',name:'Mouse-only activation',description:'A focusable custom selector responds to click but not keyboard activation.',fault:true,repair:'Use a native button with built-in Enter and Space activation.'},
@@ -9,6 +10,7 @@ export const scenarios = [
 export const getScenario = id => scenarios.find(s=>s.id===id);
 export function fixture(id, repaired=false){
   if(!getScenario(id)) throw new Error('Unknown scenario');
+  if(getScenario(id).holdout)return holdoutFixture(getScenario(id),repaired);
   if(getScenario(id).domain)return domainFixture(getScenario(id),repaired);
   const defect = repaired ? 'clean' : id;
   const course = defect==='unfocusable' ? '<div id="course" role="button" class="action">Select Software Engineering</div>' : defect==='activation' ? '<div id="course" role="button" tabindex="0" class="action">Select Software Engineering</div>' : '<button id="course" type="button">Select Software Engineering</button>';
@@ -35,7 +37,9 @@ const variants=[
  {id:'clean',name:'Accessible control',fault:false,repair:'No repair required.'}
 ];
 for(const d of domains)for(const v of variants)scenarios.push({id:d.id+'-'+v.id,name:d.title+' · '+v.name,description:'Complete '+d.title.toLowerCase()+' with the same task contract in both interaction modes.',fault:v.fault,repair:v.repair,domain:d.id,variant:v.id});
+scenarios.push(...holdoutScenarios);
 export function getTask(id){
+ const s=getScenario(id);if(s?.holdout)return holdoutTask(s);
  const d=domains.find(x=>id.startsWith(x.id+'-'));
  if(!d)return task;
  return [
