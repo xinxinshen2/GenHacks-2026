@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/ai-benchmark.yml'
       - 'ai-benchmark.mjs'
+      - 'planner.mjs'
 jobs:
   benchmark:
     runs-on: ubuntu-latest
