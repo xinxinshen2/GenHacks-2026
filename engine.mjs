@@ -67,7 +67,7 @@ async function compare(browser,url,task,patch=null){
   const mouse=await runPath(browser,url,'mouse',task,patch);
   const keyboard=await runPath(browser,url,'keyboard',task,patch);
   const staticAudit=await audit(browser,url,patch);
-  return {mouse,keyboard,staticAudit,barrier:mouse.pass&&!keyboard.pass,failedStep:keyboard.steps.find(s=>!s.pass)||null};
+  return {mouse,keyboard,staticAudit,outcome:mouse.pass?(keyboard.pass?'both-pass':'keyboard-barrier'):(keyboard.pass?'mouse-failure':'inconclusive-both-fail'),barrier:mouse.pass&&!keyboard.pass,failedStep:keyboard.steps.find(s=>!s.pass)||null};
 }
 // Runtime candidate only; never execute model-supplied JavaScript.
 async function applyPatch(page,patch){
@@ -111,8 +111,8 @@ export async function investigate(base,id,{useAI=false}={}){
    attempt={candidate,replay,verified:replay.mouse.pass&&replay.keyboard.pass};
   }
   // A known fixture replacement remains an explicitly labelled reference repair.
-  const after=attempt?.verified?attempt.replay:await compare(browser,url+'?repaired=1',plan.steps);
-  const strategy=attempt?.verified?'Evidence-selected runtime patch':'Controlled fixture repair';
-  return {schemaVersion:2,scenario:id,generatedAt:new Date().toISOString(),plan,before,after,repair:{strategy,description:attempt?.verified?candidate.rationale:scenario.repair,candidate,candidateVerified:attempt?.verified??null,candidateAttempt:attempt?.verified?null:attempt,verified:before.barrier&&after.mouse.pass&&after.keyboard.pass,regression:before.mouse.pass&&!after.mouse.pass},limitations:['Controlled local fixtures only','This task checks keyboard completion, not full WCAG compliance','Runtime patches are constrained and not source-code edits; reference repairs are known fixture replacements','AI plan is validated against a fixed task contract']};
+  const after=!before.barrier?before:attempt?.verified?attempt.replay:await compare(browser,url+'?repaired=1',plan.steps);
+  const strategy=!before.barrier?'Not attempted':attempt?.verified?'Evidence-selected runtime patch':'Controlled fixture repair';
+  return {schemaVersion:2,scenario:id,generatedAt:new Date().toISOString(),plan,before,after,repair:{strategy,description:!before.barrier?'No isolated keyboard barrier established.':attempt?.verified?candidate.rationale:scenario.repair,candidate,candidateVerified:attempt?.verified??null,candidateAttempt:attempt?.verified?null:attempt,verified:before.barrier&&after.mouse.pass&&after.keyboard.pass,regression:before.mouse.pass&&!after.mouse.pass},limitations:['Controlled local fixtures only','This task checks keyboard completion, not full WCAG compliance','Runtime patches are constrained and not source-code edits; reference repairs are known fixture replacements','AI chooses observed controls; independent task assertions and input values remain fixed']};
  }finally{await browser.close();}
 }
