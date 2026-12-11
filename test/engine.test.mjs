@@ -10,13 +10,14 @@ test('real browser detects seeded barriers and verifies repairs', {timeout:30000
  try{
   for(const s of scenarios){
    const r=await investigate(base,s.id);
-   assert.equal(r.before.mouse.pass,true,s.id+' mouse');
-   assert.equal(r.before.keyboard.pass,!s.fault,s.id+' keyboard');
+   assert.equal(r.before.mouse.pass,s.mouseExpected!==false,s.id+' mouse');
+   assert.equal(r.before.keyboard.pass,!s.fault&&s.mouseExpected!==false,s.id+' keyboard');
    assert.equal(r.before.barrier,s.fault,s.id+' detection');
-   assert.equal(r.after.mouse.pass,true,s.id+' repaired mouse');
-   assert.equal(r.after.keyboard.pass,true,s.id+' repaired keyboard');
+   assert.equal(r.after.mouse.pass,s.mouseExpected!==false,s.id+' repaired mouse');
+   assert.equal(r.after.keyboard.pass,s.mouseExpected!==false,s.id+' repaired keyboard');
    assert.equal(r.repair.verified,s.fault,s.id+' verification');
    assert.equal(r.repair.regression,false,s.id+' regression');
+   if(s.mouseExpected===false){assert.equal(r.before.outcome,'inconclusive-both-fail');assert.equal(r.repair.strategy,'Not attempted');}
    assert.ok(r.before.keyboard.trace.length>0);
    assert.equal(r.plan.source,'contract');
    if(s.fault&&!s.id.endsWith('trap'))assert.equal(r.repair.candidateVerified,true,s.id+' runtime patch');
