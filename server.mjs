@@ -43,5 +43,5 @@ export function createApp(){
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const port=Number(process.env.PORT||3000);
-  createApp().listen(port,'127.0.0.1',()=>console.log('EqualFlow: http://127.0.0.1:'+port));
+  createApp().listen(port,process.env.HOST||'127.0.0.1',()=>console.log('EqualFlow: http://127.0.0.1:'+port));
 }
