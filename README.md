@@ -33,7 +33,7 @@ npm test
 npm run benchmark
 ```
 
-The test suite executes Chromium against 25 controlled fixtures spanning scholarship, clinic, checkout, public service, and career forms; five related variants per domain. The benchmark writes measured results and raw evidence to `results/`. GitHub Actions is configured to run these commands and upload the evidence. Results are not pre-populated or claimed before execution.
+The test suite executes Chromium against 26 controlled fixtures spanning scholarship, clinic, checkout, public service, and career forms; five related variants per domain plus a shared application-failure control. The benchmark writes measured results and raw evidence to `results/`. GitHub Actions is configured to run these commands and upload the evidence. Results are not pre-populated or claimed before execution.
 
 ## Scope
 
@@ -41,10 +41,10 @@ The test suite executes Chromium against 25 controlled fixtures spanning scholar
 - Actual task-state assertions, first failure localization, focus traces and screenshots.
 - axe-core WCAG-tagged automated audit.
 - Evidence-selected runtime patches for custom button keyboard semantics; known fixture replacement for unsupported repairs. Both paths are replayed.
-- Optional local LLM planning from live DOM controls, validated against a fixed independent task contract; optional evidence explanation.
+- Optional local LLM planning from live DOM controls, validated against observed controls and independent assertions; optional evidence explanation.
 - Local-only server, controlled fixtures only; arbitrary external sites and automated source patches are intentionally not supported yet.
 
-The runtime repair is a deterministic constrained candidate, not AI-generated source code. Reference fixture repairs are explicitly labelled. The 25 related synthetic fixtures are not a statistically representative benchmark. The planner cannot modify the oracle or execute arbitrary code. A passing task does not prove full accessibility. The static baseline counts any axe violation, so its comparison with task barriers is exploratory rather than a category-matched evaluation.
+The runtime repair is a deterministic constrained candidate, not AI-generated source code. Reference fixture repairs are explicitly labelled. The 26 related synthetic fixtures are not a statistically representative benchmark. A wrong but valid model-selected control can fail the independent assertion. If both journeys fail, the result is inconclusive, not an isolated keyboard barrier. The planner cannot modify the oracle or execute arbitrary code. A passing task does not prove full accessibility. The static baseline counts any axe violation, so its comparison with task barriers is exploratory rather than a category-matched evaluation.
 
 ## Development roadmap
 
@@ -56,3 +56,8 @@ The runtime repair is a deterministic constrained candidate, not AI-generated so
 ## AI and third-party disclosure
 
 This project is being developed with ChatGPT-assisted coding. It uses Express, Playwright, axe-core and optionally Ollama with a user-selected model. Model outputs, when enabled, are not ground truth. Preserve the actual execution evidence for the competition submission.
+
+## Container deployment (optional)
+
+`docker build -t equalflow .` then `docker run --rm -p 127.0.0.1:3000:3000 equalflow`.
+This exposes the fixture-only app locally; public hosting should add rate limits and resource isolation. The Docker image is not yet verified in CI.
