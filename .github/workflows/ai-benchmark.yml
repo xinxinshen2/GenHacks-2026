@@ -1,0 +1,36 @@
+name: Local model experiment
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/ai-benchmark.yml'
+      - 'ai-benchmark.mjs'
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OLLAMA_MODEL: qwen2.5:1.5b
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - name: Start CPU model service
+        run: |
+          docker run -d --name equalflow-ollama -p 127.0.0.1:11434:11434 ollama/ollama:latest
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:11434/api/tags; then break; fi
+            sleep 2
+          done
+          docker exec equalflow-ollama ollama pull "$OLLAMA_MODEL"
+          docker image inspect ollama/ollama:latest --format '{{json .RepoDigests}}'
+          curl -fsS http://127.0.0.1:11434/api/tags
+      - run: node ai-benchmark.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: equalflow-ai-evidence
+          path: results/
