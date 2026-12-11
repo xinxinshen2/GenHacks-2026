@@ -1,6 +1,7 @@
 import { chromium } from 'playwright';
 import axe from 'axe-core';
-import {task,getScenario} from './fixtures.mjs';
+import {getTask,getScenario} from './fixtures.mjs';
+import {planJourney} from './planner.mjs';
 import {performance} from 'node:perf_hooks';
 
 async function active(page){
@@ -16,13 +17,14 @@ async function reach(page,id,trace){
   }
   return false;
 }
-async function runPath(browser,url,mode){
+async function runPath(browser,url,mode,task,patch=null){
   const context=await browser.newContext({viewport:{width:900,height:680}});
   const page=await context.newPage();
   const start=performance.now(),steps=[],trace=[];
   let screenshot=null;
   try{
     await page.goto(url,{waitUntil:'domcontentloaded',timeout:10000});
+    if(patch)await applyPatch(page,patch);
     for(const step of task){
       const t=performance.now();
       let reason=null,observed=null;
@@ -51,28 +53,66 @@ async function runPath(browser,url,mode){
     return {mode,pass:steps.length===task.length&&steps.every(s=>s.pass),steps,trace,durationMs:Math.round(performance.now()-start),screenshot};
   }finally{await context.close();}
 }
-async function audit(browser,url){
+async function audit(browser,url,patch=null){
   const page=await browser.newPage();
   try{
     await page.goto(url,{waitUntil:'domcontentloaded',timeout:10000});
+    if(patch)await applyPatch(page,patch);
     await page.evaluate(axe.source);
     const result=await page.evaluate(async()=>await window.axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}}));
     return {violationCount:result.violations.length,violations:result.violations.map(v=>({id:v.id,impact:v.impact,description:v.description,helpUrl:v.helpUrl,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}))};
   }finally{await page.close();}
 }
-async function compare(browser,url){
-  const mouse=await runPath(browser,url,'mouse');
-  const keyboard=await runPath(browser,url,'keyboard');
-  const staticAudit=await audit(browser,url);
+async function compare(browser,url,task,patch=null){
+  const mouse=await runPath(browser,url,'mouse',task,patch);
+  const keyboard=await runPath(browser,url,'keyboard',task,patch);
+  const staticAudit=await audit(browser,url,patch);
   return {mouse,keyboard,staticAudit,barrier:mouse.pass&&!keyboard.pass,failedStep:keyboard.steps.find(s=>!s.pass)||null};
 }
-export async function investigate(base,id){
-  const scenario=getScenario(id);
-  if(!scenario)throw new Error('Unknown scenario');
-  const browser=await chromium.launch({headless:true});
+// Runtime candidate only; never execute model-supplied JavaScript.
+async function applyPatch(page,patch){
+ await page.evaluate(({id})=>{
+  const e=document.getElementById(id);
+  if(!e||e.getAttribute('role')!=='button'||e.tagName==='BUTTON')throw Error('Unsupported patch target');
+  e.tabIndex=0;
+  e.addEventListener('keydown',event=>{
+   if(event.key==='Enter'&&!event.repeat){event.preventDefault();e.click();}
+   if(event.key===' ')event.preventDefault();
+  });
+  e.addEventListener('keyup',event=>{if(event.key===' '){event.preventDefault();e.click();}});
+ },patch);
+}
+function proposePatch(before,controls){
+ if(!before.barrier||!before.failedStep)return null;
+ const target=controls.find(c=>c.id===before.failedStep.id);
+ if(target?.role==='button'&&target.tag!=='button'){
+  return {id:target.id,operation:'restore-button-keyboard-semantics',rationale:'Observed keyboard failure on a non-native button; restore tab access and Enter/Space activation.'};
+ }
+ return null;
+}
+export async function investigate(base,id,{useAI=false}={}){
+ const scenario=getScenario(id);
+ if(!scenario)throw new Error('Unknown scenario');
+ const browser=await chromium.launch({headless:true});
+ const url=base+'/fixture/'+id;
+ try{
+  const contract=getTask(id);
+  const planningPage=await browser.newPage();
+  let plan;
   try{
-    const before=await compare(browser,base+'/fixture/'+id);
-    const after=await compare(browser,base+'/fixture/'+id+'?repaired=1');
-    return {schemaVersion:1,scenario:id,generatedAt:new Date().toISOString(),before,after,repair:{strategy:'Controlled fixture repair',description:scenario.repair,verified:before.barrier&&after.mouse.pass&&after.keyboard.pass,regression:before.mouse.pass&&!after.mouse.pass},limitations:['Controlled local fixtures only','This task checks keyboard completion, not full WCAG compliance','Repair is a known fixture replacement, not an AI-generated patch']};
-  }finally{await browser.close();}
+   await planningPage.goto(url,{waitUntil:'domcontentloaded'});
+   plan=await planJourney(planningPage,contract,contract.map(s=>s.label).join('; '),{useAI});
+  }finally{await planningPage.close();}
+  const before=await compare(browser,url,plan.steps);
+  const candidate=proposePatch(before,plan.controls);
+  let attempt=null;
+  if(candidate){
+   const replay=await compare(browser,url,plan.steps,candidate);
+   attempt={candidate,replay,verified:replay.mouse.pass&&replay.keyboard.pass};
+  }
+  // A known fixture replacement remains an explicitly labelled reference repair.
+  const after=attempt?.verified?attempt.replay:await compare(browser,url+'?repaired=1',plan.steps);
+  const strategy=attempt?.verified?'Evidence-selected runtime patch':'Controlled fixture repair';
+  return {schemaVersion:2,scenario:id,generatedAt:new Date().toISOString(),plan,before,after,repair:{strategy,description:attempt?.verified?candidate.rationale:scenario.repair,candidate,candidateVerified:attempt?.verified??null,candidateAttempt:attempt?.verified?null:attempt,verified:before.barrier&&after.mouse.pass&&after.keyboard.pass,regression:before.mouse.pass&&!after.mouse.pass},limitations:['Controlled local fixtures only','This task checks keyboard completion, not full WCAG compliance','Runtime patches are constrained and not source-code edits; reference repairs are known fixture replacements','AI plan is validated against a fixed task contract']};
+ }finally{await browser.close();}
 }
