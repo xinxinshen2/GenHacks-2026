@@ -4,7 +4,7 @@ import {once} from 'node:events';
 import {createApp} from '../server.mjs';
 import {investigate} from '../engine.mjs';
 import {scenarios} from '../fixtures.mjs';
-test('real browser detects seeded barriers and verifies repairs', {timeout:180000},async()=>{
+test('real browser detects seeded barriers and verifies repairs', {timeout:300000},async()=>{
  const server=createApp().listen(0,'127.0.0.1');await once(server,'listening');
  const base='http://127.0.0.1:'+server.address().port;
  try{
@@ -18,6 +18,9 @@ test('real browser detects seeded barriers and verifies repairs', {timeout:18000
    assert.equal(r.repair.verified,s.fault,s.id+' verification');
    assert.equal(r.repair.regression,false,s.id+' regression');
    assert.ok(r.before.keyboard.trace.length>0);
+   assert.equal(r.plan.source,'contract');
+   if(s.fault&&!s.id.endsWith('trap'))assert.equal(r.repair.candidateVerified,true,s.id+' runtime patch');
+   if(s.id.endsWith('trap'))assert.equal(r.repair.candidateVerified,null);
   }
   const bad=await fetch(base+'/api/investigate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scenario:'unknown'})});
   assert.equal(bad.status,400);
