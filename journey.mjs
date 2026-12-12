@@ -1,0 +1,126 @@
+import {chromium} from 'playwright';
+import axe from 'axe-core';
+import {performance} from 'node:perf_hooks';
+
+const fail=m=>{throw new Error(m)};
+function localUrl(value){
+  let u;try{u=new URL(value)}catch{fail('A valid local HTTP(S) URL is required')}
+  if(!['http:','https:'].includes(u.protocol)||!['localhost','127.0.0.1','[::1]'].includes(u.hostname)||u.username||u.password)fail('Only explicitly authorized loopback development servers are supported');
+  return u.href;
+}
+const str=(v,name,max=500)=>typeof v==='string'&&v.length>0&&v.length<=max?v:fail('Invalid '+name);
+export function validateJourney(raw){
+ if(!raw||typeof raw!=='object')fail('Journey object required');
+ const url=localUrl(raw.url), afterUrl=raw.afterUrl?localUrl(raw.afterUrl):null;
+ if(!Array.isArray(raw.steps)||!raw.steps.length||raw.steps.length>30)fail('Provide 1–30 steps');
+ const tabLimit=raw.tabLimit??40;
+ if(!Number.isInteger(tabLimit)||tabLimit<1||tabLimit>100)fail('tabLimit must be 1–100');
+ const steps=raw.steps.map((s,i)=>{
+  if(!s||!['activate','text'].includes(s.kind))fail('Unsupported action at step '+(i+1));
+  const assertion=s.expect;
+  if(!assertion||!['text','value','path','visible'].includes(assertion.type))fail('Independent expectation required at step '+(i+1));
+  const expect={type:assertion.type};
+  if(expect.type!=='path')expect.selector=str(assertion.selector,'expect.selector');
+  if(expect.type==='visible'){
+   if(typeof assertion.equals!=='boolean')fail('Visibility expectation must be boolean');
+  }else if(typeof assertion.equals!=='string'||assertion.equals.length>2000)fail('Expected value must be text');
+  expect.equals=assertion.equals;
+  const step={label:str(s.label,'label',160),selector:str(s.selector,'selector'),kind:s.kind,expect};
+  if(s.kind==='text'){if(typeof s.value!=='string'||s.value.length>500)fail('Text value required');step.value=s.value;}
+  if(s.kind==='activate'){step.key=s.key??'Enter';if(!['Enter','Space'].includes(step.key))fail('Activation key must be Enter or Space');}
+  return step;
+ });
+ return {title:str(raw.title??'Custom journey','title',160),url,afterUrl,tabLimit,steps};
+}
+async function contextFor(browser,url){
+ const context=await browser.newContext({viewport:{width:1100,height:800},serviceWorkers:'block',acceptDownloads:false});
+ const origin=new URL(url).origin;
+ await context.route('**/*',route=>{
+  const u=new URL(route.request().url());
+  return u.origin===origin||['data:','blob:','about:'].includes(u.protocol)?route.continue():route.abort();
+ });
+ if(typeof context.routeWebSocket==='function')await context.routeWebSocket('**/*',ws=>{
+  const u=new URL(ws.url());
+  const expected=new URL(origin);expected.protocol=expected.protocol==='https:'?'wss:':'ws:';
+  if(u.origin===expected.origin)ws.connectToServer();else ws.close();
+ });
+ return context;
+}
+async function focusInfo(page){
+ return page.evaluate(()=>{const e=document.activeElement;return {tag:e?.tagName||'',id:e?.id||'',label:(e?.getAttribute('aria-label')||e?.textContent||'').trim().slice(0,100)}});
+}
+async function keyboardReach(page,locator,limit,trace){
+ for(let i=0;i<=limit;i++){
+  if(await locator.evaluate(e=>e===document.activeElement))return;
+  if(i===limit)break;
+  await page.keyboard.press('Tab');
+  trace.push({action:'Tab',focus:await focusInfo(page)});
+ }
+ throw Error('Target not reached within '+limit+' forward Tab presses');
+}
+async function observed(page,e){
+ if(e.type==='path')return new URL(page.url()).pathname+new URL(page.url()).search;
+ const l=page.locator(e.selector);
+ if(e.type==='visible')return l.isVisible();
+ if(await l.count()!==1)return null;
+ if(e.type==='value')return l.inputValue({timeout:500});
+ return (await l.textContent({timeout:500}))?.trim()??null;
+}
+async function verify(page,e){
+ const deadline=Date.now()+2500;let value=null;
+ do{
+  try{value=await observed(page,e)}catch{value=null}
+  if(value===e.equals)return {pass:true,observed:value};
+  await new Promise(r=>setTimeout(r,75));
+ }while(Date.now()<deadline);
+ return {pass:false,observed:value};
+}
+async function run(browser,url,journey,mode){
+ const context=await contextFor(browser,url);const page=await context.newPage();
+ const start=performance.now(),steps=[],trace=[];
+ try{
+  await page.goto(url,{waitUntil:'domcontentloaded',timeout:12000});
+  for(const step of journey.steps){
+   const t=performance.now();let result={pass:false,observed:null},reason=null;
+   try{
+    const l=page.locator(step.selector);await l.waitFor({state:'visible',timeout:4000});
+    if(await l.count()!==1)throw Error('Target selector must match one element');
+    if(mode==='mouse'){
+     await l.click({timeout:3000});
+     if(step.kind==='text')await l.fill(step.value,{timeout:3000});
+     trace.push({action:'Mouse '+step.kind,target:step.selector,focus:await focusInfo(page)});
+    }else{
+     await keyboardReach(page,l,journey.tabLimit,trace);
+     if(step.kind==='text'){await page.keyboard.press('ControlOrMeta+a');await page.keyboard.press('Backspace');await page.keyboard.type(step.value);}
+     else await page.keyboard.press(step.key);
+     trace.push({action:step.kind==='text'?'Keyboard type':step.key,target:step.selector,focus:await focusInfo(page)});
+    }
+    result=await verify(page,step.expect);
+    if(!result.pass)reason='Independent expected state not reached';
+   }catch(e){reason=e.message;}
+   steps.push({label:step.label,target:step.selector,pass:result.pass,expected:step.expect,observed:result.observed,reason,location:page.url(),durationMs:Math.round(performance.now()-t)});
+   if(!result.pass)break;
+  }
+  return {mode,pass:steps.length===journey.steps.length&&steps.every(s=>s.pass),steps,trace,durationMs:Math.round(performance.now()-start),screenshot:(await page.screenshot({type:'jpeg',quality:70})).toString('base64')};
+ }finally{await context.close();}
+}
+async function audit(browser,url){
+ const context=await contextFor(browser,url);
+ try{
+  const page=await context.newPage();await page.goto(url,{waitUntil:'domcontentloaded',timeout:12000});await page.evaluate(axe.source);
+  const result=await page.evaluate(()=>window.axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}}));
+  return {scope:'Initial page only',violationCount:result.violations.length,violations:result.violations.map(v=>({id:v.id,impact:v.impact,description:v.description,targets:v.nodes.map(n=>n.target)}))};
+ }finally{await context.close()}
+}
+async function compare(browser,url,journey){
+ const mouse=await run(browser,url,journey,'mouse'),keyboard=await run(browser,url,journey,'keyboard');
+ return {mouse,keyboard,staticAudit:await audit(browser,url),barrier:mouse.pass&&!keyboard.pass,outcome:mouse.pass?(keyboard.pass?'both-pass':'keyboard-barrier'):(keyboard.pass?'mouse-failure':'inconclusive-both-fail'),failedStep:keyboard.steps.find(s=>!s.pass)||null};
+}
+export async function investigateJourney(raw){
+ const journey=validateJourney(raw),browser=await chromium.launch({headless:true});
+ try{
+  const before=await compare(browser,journey.url,journey);
+  const after=journey.afterUrl?await compare(browser,journey.afterUrl,journey):null;
+  return {schemaVersion:4,title:journey.title,url:journey.url,afterUrl:journey.afterUrl,generatedAt:new Date().toISOString(),before,after,repair:{strategy:after?'Developer-provided comparison build':'Not attempted',verified:after?before.barrier&&after.mouse.pass&&after.keyboard.pass:null,regression:after?before.mouse.pass&&!after.mouse.pass:null},limitations:['Only authorized loopback test servers; cross-origin requests blocked','Use disposable test data; both journeys may modify application state','Keyboard exploration is bounded to forward Tab navigation and declared activation keys','Custom journey uses developer-declared actions and independent assertions, not autonomous AI','Initial-page axe audit and task completion are not WCAG certification','Separate browser sessions do not reset shared server-side state']};
+ }finally{await browser.close()}
+}
