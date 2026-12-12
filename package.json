@@ -1,12 +1,14 @@
 {
   "name": "equalflow",
-  "version": "0.1.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test test/*.test.mjs",
-    "benchmark": "node benchmark.mjs"
+    "benchmark": "node benchmark.mjs",
+    "audit": "node audit.mjs",
+    "benchmark:ai": "node ai-benchmark.mjs"
   },
   "engines": {
     "node": ">=20"
