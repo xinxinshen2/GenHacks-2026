@@ -1,0 +1,38 @@
+{
+  "title": "Scholarship application comparison",
+  "url": "http://127.0.0.1:3000/fixture/unfocusable",
+  "afterUrl": "http://127.0.0.1:3000/fixture/unfocusable?repaired=1",
+  "steps": [
+    {
+      "label": "Enter applicant name",
+      "selector": "#name",
+      "kind": "text",
+      "value": "Demo Student",
+      "expect": {
+        "type": "value",
+        "selector": "#name",
+        "equals": "Demo Student"
+      }
+    },
+    {
+      "label": "Choose programme",
+      "selector": "#course",
+      "kind": "activate",
+      "expect": {
+        "type": "text",
+        "selector": "#selection",
+        "equals": "Software Engineering selected"
+      }
+    },
+    {
+      "label": "Submit application",
+      "selector": "#submit",
+      "kind": "activate",
+      "expect": {
+        "type": "text",
+        "selector": "#result",
+        "equals": "Application submitted"
+      }
+    }
+  ]
+}
