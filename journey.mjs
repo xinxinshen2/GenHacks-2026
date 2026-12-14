@@ -20,15 +20,15 @@ export function validateJourney(raw){
  const steps=raw.steps.map((s,i)=>{
   if(!s||!['activate','text'].includes(s.kind))fail('Unsupported action at step '+(i+1));
   const assertion=s.expect;
-  if(!assertion||!['text','value','path','visible'].includes(assertion.type))fail('Independent expectation required at step '+(i+1));
+  if(!assertion||!['text','value','path','visible','checked'].includes(assertion.type))fail('Independent expectation required at step '+(i+1));
   const expect={type:assertion.type};
   if(expect.type!=='path')expect.selector=str(assertion.selector,'expect.selector');
-  if(expect.type==='visible'){
-   if(typeof assertion.equals!=='boolean')fail('Visibility expectation must be boolean');
+  if(['visible','checked'].includes(expect.type)){
+   if(typeof assertion.equals!=='boolean')fail('Visibility/checked expectation must be boolean');
   }else if(typeof assertion.equals!=='string'||assertion.equals.length>2000)fail('Expected value must be text');
   expect.equals=assertion.equals;
   const step={label:str(s.label,'label',160),selector:str(s.selector,'selector'),kind:s.kind,expect};
-  if(s.kind==='text'){if(typeof s.value!=='string'||s.value.length>500)fail('Text value required');step.value=s.value;}
+  if(s.kind==='text'){if(typeof s.value!=='string'||s.value.length>500)fail('Text value required');step.value=s.value;if(s.commitKey!==undefined){if(s.commitKey!=='Enter')fail('Text commit key must be Enter');step.commitKey=s.commitKey;}}
   if(s.kind==='activate'){step.key=s.key??'Enter';if(!['Enter','Space'].includes(step.key))fail('Activation key must be Enter or Space');}
   return step;
  });
@@ -68,6 +68,7 @@ async function observed(page,e){
  if(e.type==='visible')return l.isVisible();
  if(await l.count()!==1)return null;
  if(e.type==='value')return l.inputValue({timeout:500});
+ if(e.type==='checked')return l.isChecked({timeout:500});
  return (await l.textContent({timeout:500}))?.trim()??null;
 }
 async function verify(page,e){
@@ -102,12 +103,12 @@ async function run(browser,url,journey,mode,planner=null,candidate=null){
     if(candidate&&candidate.stepIndex===index&&candidate.path===startPath&&candidate.selector===step.selector)await applyRepair(l,candidate);
     if(mode==='mouse'){
      await l.click({timeout:3000});
-     if(step.kind==='text')await l.fill(step.value,{timeout:3000});
+     if(step.kind==='text'){await l.fill(step.value,{timeout:3000});if(step.commitKey)await l.press(step.commitKey,{timeout:3000});}
      trace.push({action:'Mouse '+step.kind,target:step.selector,focus:await focusInfo(page).catch(()=>null)});
     }else{
      await keyboardReach(page,l,journey.tabLimit,trace);
      const focusBefore=await focusInfo(page);
-     if(step.kind==='text'){await page.keyboard.press('ControlOrMeta+a');await page.keyboard.press('Backspace');await page.keyboard.type(step.value);}
+     if(step.kind==='text'){await page.keyboard.press('ControlOrMeta+a');await page.keyboard.press('Backspace');await page.keyboard.type(step.value);if(step.commitKey)await page.keyboard.press(step.commitKey);}
      else await page.keyboard.press(step.key);
      trace.push({action:step.kind==='text'?'Keyboard type':step.key,target:step.selector,focusBefore});
     }
