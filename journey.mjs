@@ -51,7 +51,7 @@ async function focusInfo(page){
 }
 async function keyboardReach(page,locator,limit,trace){
  for(let i=0;i<=limit;i++){
-  if(await locator.evaluate(e=>e===document.activeElement))return;
+  if(await locator.evaluate(e=>e===document.activeElement,undefined,{timeout:1000}))return;
   if(i===limit)break;
   await page.keyboard.press('Tab');
   trace.push({action:'Tab',focus:await focusInfo(page)});
@@ -88,12 +88,13 @@ async function run(browser,url,journey,mode){
     if(mode==='mouse'){
      await l.click({timeout:3000});
      if(step.kind==='text')await l.fill(step.value,{timeout:3000});
-     trace.push({action:'Mouse '+step.kind,target:step.selector,focus:await focusInfo(page)});
+     trace.push({action:'Mouse '+step.kind,target:step.selector,focus:await focusInfo(page).catch(()=>null)});
     }else{
      await keyboardReach(page,l,journey.tabLimit,trace);
+     const focusBefore=await focusInfo(page);
      if(step.kind==='text'){await page.keyboard.press('ControlOrMeta+a');await page.keyboard.press('Backspace');await page.keyboard.type(step.value);}
      else await page.keyboard.press(step.key);
-     trace.push({action:step.kind==='text'?'Keyboard type':step.key,target:step.selector,focus:await focusInfo(page)});
+     trace.push({action:step.kind==='text'?'Keyboard type':step.key,target:step.selector,focusBefore});
     }
     result=await verify(page,step.expect);
     if(!result.pass)reason='Independent expected state not reached';
