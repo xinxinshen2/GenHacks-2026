@@ -5,7 +5,7 @@ if(!Array.isArray(cases)||!cases.length||cases.some(c=>!c.report||c.expectedBarr
 const reports=cases.map(c=>c.report);
 // Escape HTML-significant characters so evidence is data, never executable markup.
 const data=JSON.stringify(reports).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026');
-const html=template.replace('<script type="module">','<script id="embedded-reports" type="application/json">'+data+'</script><script type="module">');
+const html=template.replace('<script type="module">',()=>'<script id="embedded-reports" type="application/json">'+data+'</script><script type="module">');
 if(html===template)throw Error('Report viewer embedding anchor missing');
 await mkdir('results',{recursive:true});await writeFile('results/equalflow-judge-demo.html',html);
 console.log('Built self-contained judge demo from '+reports.length+' measured custom-app reports.');
