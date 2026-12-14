@@ -32,13 +32,15 @@ function add(s={}){
  const expect=field(grid,'select','Expected state type','expectType',s.expect?.type||'text',['text','value','path','visible','checked']);
  const target=field(grid,'input','Expected state selector','expectSelector',s.expect?.selector||'');
  const equals=field(grid,'input','Expected state value','equals',String(s.expect?.equals??''));
+ const guard=field(grid,'select','Verify initial state before action','guard',Object.hasOwn(s.expect||{},'before')?'yes':'no',['no','yes']);
+ const before=field(grid,'input','Required initial state','before',String(s.expect?.before??''));
  function update(){
   val.wrap.hidden=kind.input.value!=='text';val.input.disabled=val.wrap.hidden;val.input.required=false;commit.wrap.hidden=kind.input.value!=='text';commit.input.disabled=commit.wrap.hidden;
   key.wrap.hidden=kind.input.value!=='activate';key.input.disabled=key.wrap.hidden;
   target.wrap.hidden=expect.input.value==='path';target.input.disabled=target.wrap.hidden;
-  equals.input.required=false;
+  equals.input.required=false;before.wrap.hidden=guard.input.value!=='yes';before.input.disabled=before.wrap.hidden;before.input.required=false;
  }
- kind.input.addEventListener('change',update);expect.input.addEventListener('change',update);update();
+ kind.input.addEventListener('change',update);expect.input.addEventListener('change',update);guard.input.addEventListener('change',update);update();
  const remove=el('button','Remove action');remove.type='button';remove.className='secondary';remove.addEventListener('click',()=>{fs.remove();renumber();$('add').focus();});fs.append(remove);$('steps').append(fs);renumber();
 }
 function localUrl(value){
@@ -56,6 +58,12 @@ function read(){
   if(['visible','checked'].includes(type)&&!['true','false'].includes(raw))throw Error('Boolean expectations require true or false.');
   const expect={type,equals:['visible','checked'].includes(type)?raw==='true':raw};
   if(type!=='path')expect.selector=get('expectSelector');
+  if(get('guard')==='yes'){
+   const initial=get('before');
+   if(['visible','checked'].includes(type)&&!['true','false'].includes(initial))throw Error('Initial state requires true or false.');
+   expect.before=['visible','checked'].includes(type)?initial==='true':initial;
+   if(expect.before===expect.equals)throw Error('Initial state and expected result must differ.');
+  }
   const step={label:get('label'),selector:get('selector'),kind:get('kind'),expect};
   if(step.kind==='text'){step.value=get('value');if(get('commitKey')==='Enter')step.commitKey='Enter';}else step.key=get('key');
   result.steps.push(step);
