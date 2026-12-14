@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+const base=new URL(process.env.PAGE_URL||'https://xinxinshen2.github.io/GenHacks-2026/');
+if(base.protocol!=='https:'||base.hostname!=='xinxinshen2.github.io')throw Error('Unexpected Pages origin');
+const expected=process.env.GITHUB_SHA;
+async function read(path,json=false){
+ const url=new URL(path,base);
+ if(expected)url.searchParams.set('revision',expected);
+ const r=await fetch(url,{signal:AbortSignal.timeout(12000),headers:{'Cache-Control':'no-cache'}});
+ assert.equal(r.status,200,path+' HTTP status');
+ return json?r.json():r.text();
+}
+let last;
+for(let attempt=1;attempt<=15;attempt++){
+ try{
+  const manifest=await read('build.json',true);
+  if(expected)assert.equal(manifest.revision,expected,'Published build must match workflow commit');
+  assert.equal(manifest.schemaVersion,1);
+  const [home,interaction,evidence,fixture,custom,historical]=await Promise.all([read(''),read('interaction.html'),read('evidence.html'),read('benchmark.json',true),read('custom-summary.json',true),read('verified-evaluations.json',true)]);
+  assert.match(home,/Every journey matters/);
+  assert.match(home,/Independent evidence and reproducibility/);
+  assert.match(interaction,/Experience the barrier yourself/);
+  assert.match(evidence,/embedded-reports/);
+  assert.equal(fixture.fixtureCount,manifest.fixtureCases);
+  assert.equal(custom.caseCount,manifest.customCases);
+  assert.ok(historical.evaluations.length>=3);
+  console.log(JSON.stringify({publicUrl:base.href,revision:manifest.revision,verifiedAssets:7,fixtureCases:manifest.fixtureCases,customCases:manifest.customCases},null,2));
+  process.exit(0);
+ }catch(e){last=e;console.warn('Public check attempt '+attempt+': '+e.message);if(attempt<15)await new Promise(r=>setTimeout(r,4000));}
+}
+throw last;
