@@ -65,3 +65,26 @@ test('text submission and checked-state oracle work on both user paths',{timeout
   assert.throws(()=>validateJourney({url:'http://127.0.0.1:3000',steps:[{...steps[1],expect:{...steps[1].expect,equals:'true'}}]}),/boolean/);
  }finally{await new Promise(r=>server.close(r));}
 });
+
+test('explicit initial-state assertion prevents stale success and supports a real transition',{timeout:45000},async()=>{
+ const server=createServer((req,res)=>{
+  res.setHeader('Content-Type','text/html; charset=utf-8');
+  const initial=req.url==='/stale'?'Saved':'Pending';
+  res.end('<!doctype html><html lang="en"><head><title>State transition</title></head><body><main><h1>Save settings</h1><button id="save">Save</button><p id="status" role="status">'+initial+'</p></main><script>document.querySelector("#save").onclick=()=>document.querySelector("#status").textContent="Saved"</script></body></html>');
+ }).listen(0,'127.0.0.1');await once(server,'listening');
+ try{
+  const url='http://127.0.0.1:'+server.address().port;
+  const steps=[{label:'Save settings',selector:'#save',kind:'activate',expect:{type:'text',selector:'#status',before:'Pending',equals:'Saved'}}];
+  const genuine=await investigateJourney({url,steps});
+  assert.equal(genuine.before.outcome,'both-pass');
+  assert.equal(genuine.before.keyboard.steps[0].precondition.observed,'Pending');
+  const stale=await investigateJourney({url:url+'/stale',steps,probeRepair:true});
+  assert.equal(stale.before.outcome,'inconclusive-precondition');
+  assert.equal(stale.before.barrier,false);
+  assert.equal(stale.before.mouse.steps[0].precondition.observed,'Saved');
+  assert.equal(stale.before.mouse.trace.length,0);
+  assert.equal(stale.before.keyboard.trace.length,0);
+  assert.equal(stale.repairProbe.verified,null);
+  assert.throws(()=>validateJourney({url,steps:[{...steps[0],expect:{...steps[0].expect,before:'Saved'}}]}),/must differ/);
+ }finally{await new Promise(r=>server.close(r));}
+});
