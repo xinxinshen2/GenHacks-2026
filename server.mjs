@@ -19,6 +19,8 @@ export function createApp(){
   const app=express();
   app.disable('x-powered-by');
   app.use(express.json({limit:'8kb'}));
+  app.use((_req,res,next)=>{res.set('X-Content-Type-Options','nosniff');res.set('Referrer-Policy','no-referrer');next();});
+  app.get('/healthz',(_req,res)=>res.json({status:'ok',mode:'fixture-lab'}));
   let busy=false;
   app.get('/api/scenarios',(_req,res)=>res.json(scenarios.map(({fault,repair,...s})=>s)));
   app.get('/fixture/:id',(req,res)=>{
@@ -33,7 +35,7 @@ export function createApp(){
     try{
       const base='http://127.0.0.1:'+req.socket.localPort;
       const result=await investigate(base,id,{useAI:req.body?.useAI===true});
-      result.ai=await explain(result);
+      result.ai=req.body?.useAI===true?await explain(result):{status:'disabled',text:null};
       res.json(result);
     }catch(e){console.error(e);res.status(500).json({error:'Investigation failed. Check the server log and Playwright installation.'});}
     finally{busy=false;}
