@@ -10,7 +10,8 @@
     "audit": "node audit.mjs",
     "benchmark:ai": "node ai-benchmark.mjs",
     "benchmark:adaptive": "node adaptive-benchmark.mjs",
-    "benchmark:custom": "node custom-benchmark.mjs"
+    "benchmark:custom": "node custom-benchmark.mjs",
+    "build:demo": "node build-demo.mjs"
   },
   "engines": {
     "node": ">=20"
