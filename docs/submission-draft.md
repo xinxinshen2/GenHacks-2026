@@ -39,9 +39,9 @@ The following numbers describe specific experiments, not population-level accura
 | Fixture source transformations | 15/15 verified; no observed mouse-task regressions in these cases | [Browser verification](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49236349068) |
 | Adaptive local model, two-page study-room booking | 2/2 target selections; no fallback; comparison build verified | [Model experiment](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49236136742) |
 | Six authored custom-app cases | 4/4 barriers detected, 0 false positives, 2 verified probes, 1 rejected probe, 1 unsupported repair | [Custom benchmark](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49238712092) |
-| Unmodified upstream TodoMVC example | 2/2 tasks passed with both input methods; one initial-page axe rule violation | [Upstream evaluation](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49240186541) |
+| Unmodified upstream TodoMVC example | 5/5 task sequences passed with both input methods; one initial-page axe rule violation per journey | [Upstream evaluation](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49306062508) |
 
-Do not add these sets together as an independent accuracy sample. The fixtures are authored, some scenarios share structures, and the external evaluation contains only two tasks from one application.
+Do not add these sets together as an independent accuracy sample. The fixtures are authored, some scenarios share structures, and the external evaluation contains only five task sequences from one application.
 
 ## Challenges
 
@@ -67,7 +67,7 @@ Evaluate more independently authored applications and assistive technologies; im
 
 - Source: https://github.com/xinxinshen2/GenHacks-2026
 - Public judge showcase: https://xinxinshen2.github.io/GenHacks-2026/ ([successful deployment](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49301939037)).
-- Demonstration video: automated real-browser recording workflow prepared; final recording review, narration as appropriate and upload remain pending.
+- Demonstration video: [109-second captioned MP4 review draft](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49305208193/artifacts/16761067543) generated successfully. Review, narration as appropriate and public video upload remain pending.
 - Live browser test service: local-only until a separate safe hosting configuration is verified.
 - Confirm competition eligibility, track, submission deadline, AI disclosure requirements and third-party license obligations using current official rules.
 - Disclose ChatGPT-assisted development and distinguish optional model outputs from execution evidence.
