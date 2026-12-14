@@ -1,0 +1,45 @@
+name: Upstream application evaluation
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: 'Upstream Git commit or ref (empty uses master; exact SHA recorded)'
+        required: false
+        default: ''
+  push:
+    paths:
+      - 'upstream-benchmark.mjs'
+      - 'journey.mjs'
+      - '.github/workflows/upstream.yml'
+permissions:
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts
+      - run: npx playwright install --with-deps chromium
+      - name: Obtain independent upstream application
+        env:
+          UPSTREAM_REVISION: ${{ inputs.revision }}
+        run: |
+          git clone https://github.com/percy/example-todomvc.git third-party/todomvc
+          if [ -n "$UPSTREAM_REVISION" ]; then
+            git -C third-party/todomvc checkout --detach "$UPSTREAM_REVISION"
+          fi
+          git -C third-party/todomvc rev-parse HEAD
+          cd third-party/todomvc
+          npm ci --ignore-scripts --omit=dev
+      - run: node upstream-benchmark.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: upstream-evidence
+          path: results/
