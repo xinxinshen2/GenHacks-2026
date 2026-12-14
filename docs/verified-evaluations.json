@@ -13,9 +13,9 @@
       "title": "Unmodified upstream TodoMVC",
       "revision": "4a2344b2207a72c680e5c559c72617498fb5b75b",
       "source": "https://github.com/percy/example-todomvc",
-      "result": "Creating and completing a task passed with both mouse and keyboard; one initial-page axe rule violation in each journey.",
-      "scope": "Two tasks on one independently authored application; no labelled external defect corpus.",
-      "run": "https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49240186541"
+      "result": "All five task sequences passed with both mouse and keyboard: create, complete, reopen, filter, and clear completed tasks. One initial-page axe rule violation was observed in each journey.",
+      "scope": "Five task sequences on one independently authored application; state-transition guards on completion, reopening, filtering and removal. No labelled external defect corpus.",
+      "run": "https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49306062508"
     },
     {
       "title": "Packaged live fixture service",
