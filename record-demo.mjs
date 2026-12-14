@@ -1,0 +1,85 @@
+import {chromium} from 'playwright';
+import {createApp} from './server.mjs';
+import express from 'express';
+import {once} from 'node:events';
+import {mkdir,copyFile,writeFile} from 'node:fs/promises';
+import {resolve} from 'node:path';
+import assert from 'node:assert/strict';
+const out=resolve('results/recording');
+await mkdir(out,{recursive:true});
+const service=createApp().listen(0,'127.0.0.1');await once(service,'listening');
+const staticApp=express();staticApp.use(express.static(resolve('results/showcase')));
+const showcase=staticApp.listen(0,'127.0.0.1');await once(showcase,'listening');
+const appUrl='http://127.0.0.1:'+service.address().port;
+const siteUrl='http://127.0.0.1:'+showcase.address().port;
+const browser=await chromium.launch({headless:true});
+let context;
+const notes=[];
+try{
+ context=await browser.newContext({viewport:{width:1280,height:720},recordVideo:{dir:out,size:{width:1280,height:720}},reducedMotion:'reduce'});
+ const page=await context.newPage();
+ const started=Date.now();
+ const video=page.video();
+ async function caption(text,ms=6500){
+  notes.push({elapsedMs:Date.now()-started,text});
+  await page.evaluate(message=>{
+   let overlay=document.getElementById('equalflow-video-caption');
+   if(!overlay){overlay=document.createElement('div');overlay.id='equalflow-video-caption';overlay.setAttribute('aria-hidden','true');Object.assign(overlay.style,{position:'fixed',left:'0',right:'0',bottom:'0',zIndex:'2147483647',background:'rgba(11,30,34,.96)',color:'white',padding:'16px 44px',font:'600 22px/1.35 system-ui,sans-serif',textAlign:'center',pointerEvents:'none',boxShadow:'0 -4px 22px #0003'});document.body.append(overlay);}
+   overlay.textContent=message;
+  },text);
+  await page.waitForTimeout(ms);
+ }
+ async function show(selector){await page.locator(selector).evaluate(e=>e.scrollIntoView({block:'start'}));}
+ await page.goto(siteUrl);
+ await caption('EqualFlow | Every journey matters. Test whether a person can actually complete an important task.',6500);
+ await page.getByRole('link',{name:'Try a keyboard barrier yourself'}).click();
+ await page.getByRole('button',{name:'Reset and focus name'}).click();
+ await show('#application');
+ await caption('In this intentional teaching example, the original programme selector has no keyboard focus.',6000);
+ await page.keyboard.press('Tab');
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'submit');
+ await page.keyboard.press('Enter');
+ assert.match(await page.locator('#result').textContent(),/incomplete/);
+ await caption('Tab skips the programme selector. The independent task assertion fails.',6500);
+ await page.locator('#programme').click();await page.locator('#submit').click();
+ assert.equal(await page.locator('#result').textContent(),'Application submitted.');
+ await caption('The mouse can complete the same task. This is a keyboard-specific barrier.',6000);
+ await page.getByRole('button',{name:'Corrected: native control'}).click();
+ await page.getByRole('button',{name:'Reset and focus name'}).click();await show('#application');
+ await page.keyboard.press('Tab');assert.equal(await page.evaluate(()=>document.activeElement.id),'programme');
+ await page.keyboard.press('Enter');await page.keyboard.press('Tab');await page.keyboard.press('Enter');
+ assert.equal(await page.locator('#result').textContent(),'Application submitted.');
+ await caption('A native button restores keyboard access. The corrected task now completes.',6500);
+ await page.goto(appUrl);
+ await page.locator('#run').waitFor({state:'visible'});await page.locator('#scenario').selectOption('unfocusable');
+ await caption('Now run the real EqualFlow engine locally. Playwright will execute both journeys in isolated browser contexts.',6500);
+ await page.locator('#run').click();
+ await page.locator('#results').waitFor({state:'visible',timeout:45000});
+ assert.match(await page.locator('#metrics').textContent(),/Detected/);
+ assert.match(await page.locator('#metrics').textContent(),/Verified/);
+ await show('#results');
+ await caption('Actual browser output: journey barrier detected; the constrained repair is verified.',6500);
+ await show('#sourcePatch');
+ await caption('The source transformation is shown explicitly. EqualFlow tests the candidate before accepting it.',6500);
+ await show('#before');
+ await caption('Original mouse and keyboard results include screenshots and independent step assertions.',7000);
+ await show('#after');
+ await caption('After repair, both paths are replayed. A passing task does not establish full WCAG compliance.',7000);
+ await page.goto(appUrl+'/studio.html');
+ await caption('Journey Studio lets developers define their own local application, actions, and expected states.',7000);
+ await page.goto(siteUrl);
+ await show('#numbers');
+ await caption('These metrics come from controlled CI browser experiments. They are not real-world accuracy estimates.',7000);
+ await show('#research');
+ await caption('Separate measured model, upstream application and container runs link to their original evidence.',7000);
+ await page.goto(siteUrl+'/evidence.html');
+ await page.locator('#embedded-select').selectOption('4');
+ await page.getByText('Status: rejected',{exact:true}).waitFor();
+ await caption('EqualFlow preserves a rejected repair too. An ineffective candidate is not called a fix.',7000);
+ await page.goto(siteUrl);
+ await caption('EqualFlow: observe, compare, diagnose, verify. Source code and reproducible evidence are public.',6500);
+ await context.close();context=null;
+ await copyFile(await video.path(),resolve(out,'equalflow-demo.webm'));
+ await writeFile(resolve(out,'caption-timeline.json'),JSON.stringify(notes,null,2));
+ console.log('Recorded actual browser operations; captions are explanatory, not simulated results.');
+}finally{if(context)await context.close();await browser.close();await Promise.all([service,showcase].map(s=>new Promise(r=>s.close(r))));}
