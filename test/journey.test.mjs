@@ -27,6 +27,22 @@ test('external local application: cross-page journey and comparison build', {tim
   assert.equal(report.after.keyboard.steps.length,2);
   assert.equal(report.repair.verified,true);
   assert.equal(report.repair.regression,false);
+  const observations=[];
+  const fetcher=async (_url,options)=>{
+   const body=JSON.parse(options.body);const candidates=JSON.parse(body.prompt.split('Observed controls: ')[1]);
+   observations.push(candidates.map(c=>c.label));
+   const index=candidates.find(c=>c.label=== (observations.length===1?'Continue':'Confirm')).index;
+   return {ok:true,json:async()=>({response:JSON.stringify({index})})};
+  };
+  const adaptive=await investigateJourney({url:original.url,afterUrl:fixed.url,steps,planning:'adaptive'},{model:'test-double',fetcher});
+  assert.equal(observations.length,2);
+  assert.ok(observations[0].includes('Continue')&&!observations[0].includes('Confirm'));
+  assert.ok(observations[1].includes('Confirm'));
+  assert.equal(adaptive.planning.completedWithoutFallback,true);
+  assert.equal(adaptive.before.failedStep.label,'Confirm');
+  assert.equal(adaptive.after.outcome,'both-pass');
+  assert.equal(adaptive.repair.verified,true);
+  assert.deepEqual(adaptive.before.frozenSteps,adaptive.after.frozenSteps);
  }finally{await Promise.all([original,fixed].map(b=>new Promise(r=>b.server.close(r))));}
 });
 test('reject non-loopback targets and invalid or missing assertions',()=>{
