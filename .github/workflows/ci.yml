@@ -22,6 +22,7 @@ jobs:
       - run: node build-showcase.mjs
       - run: node verify-showcase.mjs
       - run: node verify-quality.mjs
+      - run: node build-submission-kit.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: equalflow-evidence
@@ -30,3 +31,8 @@ jobs:
         with:
           name: judge-showcase-static
           path: results/showcase/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: equalflow-submission-kit
+          path: results/submission-kit/
+          if-no-files-found: error
