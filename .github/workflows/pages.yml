@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/pages.yml'
+      - 'build-showcase.mjs'
+      - 'verify-showcase.mjs'
+      - 'public/interaction.html'
 permissions:
   contents: read
   pages: write
@@ -29,6 +32,7 @@ jobs:
       - run: npm run build:demo
       - run: node verify-demo.mjs
       - run: node build-showcase.mjs
+      - run: node verify-showcase.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
