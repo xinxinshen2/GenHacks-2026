@@ -1,6 +1,6 @@
 {
   "name": "equalflow",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,7 +11,8 @@
     "benchmark:ai": "node ai-benchmark.mjs",
     "benchmark:adaptive": "node adaptive-benchmark.mjs",
     "benchmark:custom": "node custom-benchmark.mjs",
-    "build:demo": "node build-demo.mjs"
+    "build:demo": "node build-demo.mjs",
+    "benchmark:upstream": "node upstream-benchmark.mjs"
   },
   "engines": {
     "node": ">=20"
