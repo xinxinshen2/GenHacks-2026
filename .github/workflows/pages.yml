@@ -8,6 +8,8 @@ on:
       - 'build-showcase.mjs'
       - 'verify-showcase.mjs'
       - 'public/interaction.html'
+      - 'docs/verified-evaluations.json'
+      - 'verify-public.mjs'
 permissions:
   contents: read
   pages: write
@@ -47,3 +49,11 @@ jobs:
       - name: Publish static evidence
         id: deployment
         uses: actions/deploy-pages@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify deployed HTTPS site and release revision
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: node verify-public.mjs
