@@ -1,0 +1,38 @@
+name: Container deployment verification
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'Dockerfile'
+      - 'server.mjs'
+      - 'engine.mjs'
+      - 'fixtures.mjs'
+      - 'holdouts.mjs'
+      - 'package.json'
+      - 'verify-container.mjs'
+      - '.github/workflows/container.yml'
+permissions:
+  contents: read
+jobs:
+  container:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: docker build -t equalflow:test .
+      - run: docker run -d --name equalflow --init --memory=2g --shm-size=512m -p 127.0.0.1:3000:3000 equalflow:test
+      - name: Wait for service
+        run: |
+          for i in $(seq 1 45); do
+            if curl -fsS http://127.0.0.1:3000/healthz; then exit 0; fi
+            sleep 2
+          done
+          docker logs equalflow
+          exit 1
+      - run: node verify-container.mjs
+      - name: Container logs
+        if: always()
+        run: docker logs equalflow || true
