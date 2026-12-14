@@ -1,6 +1,6 @@
 # EqualFlow — GenHacks submission draft
 
-Status: draft; replace deployment and video placeholders only after the corresponding resources are verified. Review current official competition rules before submitting.
+Status: draft; the public showcase was deployed successfully. The final video still requires review and upload. Review current official competition rules before submitting.
 
 ## Project name
 
@@ -18,7 +18,7 @@ A page can look correct and pass an automated rule check while a keyboard user s
 
 EqualFlow uses independent Chromium browser contexts to execute equivalent mouse and keyboard journeys. Developer-authored assertions determine whether a task succeeds. Optional local AI selects controls from live page observations; selected actions are then frozen for a fair comparison. The tool identifies the first failed step, records focus traces and screenshots, and can evaluate a constrained repair candidate without modifying a deployed application. A separate local CLI supports custom authorized development sites and comparison builds.
 
-The visual Journey Studio builds an editable task contract. The evidence viewer opens exported JSON locally. The static judge showcase displays recorded CI evidence, not simulated live testing.
+The visual Journey Studio builds an editable task contract. The evidence viewer opens exported JSON locally. The public judge showcase displays recorded CI evidence and a separate manual interactive teaching example; it does not host automated browser testing.
 
 ## How we built it
 
@@ -66,8 +66,8 @@ Evaluate more independently authored applications and assistive technologies; im
 ## Links / submission checklist
 
 - Source: https://github.com/xinxinshen2/GenHacks-2026
-- Public judge showcase: pending verified deployment.
-- Demonstration video: pending actual recording and upload.
+- Public judge showcase: https://xinxinshen2.github.io/GenHacks-2026/ ([successful deployment](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49301939037)).
+- Demonstration video: automated real-browser recording workflow prepared; final recording review, narration as appropriate and upload remain pending.
 - Live browser test service: local-only until a separate safe hosting configuration is verified.
 - Confirm competition eligibility, track, submission deadline, AI disclosure requirements and third-party license obligations using current official rules.
 - Disclose ChatGPT-assisted development and distinguish optional model outputs from execution evidence.
