@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+const url=process.env.DEMO_URL||'http://127.0.0.1:3000';
+const request=(path,options)=>fetch(new URL(path,url),{...options,signal:AbortSignal.timeout(90000)});
+const health=await request('/healthz');assert.equal(health.status,200);assert.equal((await health.json()).status,'ok');
+const home=await request('/');assert.equal(home.status,200);assert.match(await home.text(),/EqualFlow/);
+const scenarios=await request('/api/scenarios');assert.equal(scenarios.status,200);assert.ok((await scenarios.json()).length>=32);
+const invalid=await request('/api/investigate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scenario:'unknown'})});assert.equal(invalid.status,400);
+const response=await request('/api/investigate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scenario:'unfocusable'})});assert.equal(response.status,200,await response.clone().text());
+const report=await response.json();assert.equal(report.before.barrier,true);assert.equal(report.repair.verified,true);assert.equal(report.after.keyboard.pass,true);
+console.log('Container smoke test passed: HTTP service, fixture catalogue, real browser detection and verified repair.');
