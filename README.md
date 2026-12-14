@@ -1,6 +1,6 @@
 # EqualFlow — Accessibility Evidence Lab
 
-GenHacks 2026 entry, V8 deployment preparation. EqualFlow compares a mouse journey with a keyboard-only journey, locates the first observed task barrier, proposes a constrained repair, and replays both paths to verify the outcome. It is an experimental accessibility regression tool, not a WCAG certification service.
+GenHacks 2026 entry, V8 public showcase and V9 submission preparation. EqualFlow compares a mouse journey with a keyboard-only journey, locates the first observed task barrier, proposes a constrained repair, and replays both paths to verify the outcome. It is an experimental accessibility regression tool, not a WCAG certification service.
 
 ## Run locally (Windows, macOS or Linux)
 
@@ -59,7 +59,11 @@ The `Upstream application evaluation` workflow checks out [percy/example-todomvc
 
 ## Offline judge demonstration
 
-After `npm run benchmark:custom`, run `npm run build:demo` to produce `results/equalflow-judge-demo.html`. Open the HTML directly in a browser, including offline. It embeds captured screenshots, outcomes, and repair evidence from the six measured custom-app cases; it does not simulate live testing. GitHub Actions generates and uploads this artifact after passing the checks. Run `node build-showcase.mjs` after the fixture and custom benchmarks and offline demo build. This produces `results/showcase/`, a static judge landing page with evidence and measured summaries. CI uploads a separate `judge-showcase-static` artifact. This is a recorded-evidence site, not a publicly hosted live browser test service. The manual `Publish judge evidence site` workflow is ready: in repository Settings → Pages choose GitHub Actions as the source, then run the workflow from Actions. It publishes only the verified synthetic evidence showcase, not a server or user-supplied reports. No public URL is claimed until deployment succeeds.
+After `npm run benchmark:custom`, run `npm run build:demo` to produce `results/equalflow-judge-demo.html`. Open the HTML directly in a browser, including offline. It embeds captured screenshots, outcomes, and repair evidence from the six measured custom-app cases; it does not simulate live testing. GitHub Actions generates and uploads this artifact after passing the checks. Run `node build-showcase.mjs` after the fixture and custom benchmarks and offline demo build. This produces `results/showcase/`, a static judge landing page with evidence and measured summaries. CI uploads a separate `judge-showcase-static` artifact. This is a recorded-evidence site, not a publicly hosted live browser test service. The [public showcase](https://xinxinshen2.github.io/GenHacks-2026/) was deployed successfully in [GitHub Actions](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49301939037). The publication workflow builds and verifies the site from measured evidence. The newer workflow also checks the published HTTPS assets against the exact build revision; check its run for the result. The manual browser interaction lab is an intentional teaching example, separate from automated test evidence. No user reports or live testing server are published.
+
+## Competition video preparation
+
+The `Record real browser demo` workflow records actual Playwright browser interactions, including the manual teaching example, local fixture investigation, source repair replay, Journey Studio and measured evidence. It produces a captioned MP4 review draft under three minutes if all assertions and encoding checks pass. The draft is silent and has not been uploaded to a video platform; review it and add narration if required before submission.
 
 ## Scope
 
