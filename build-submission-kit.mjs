@@ -1,0 +1,64 @@
+import {mkdir,readFile,writeFile,copyFile,readdir} from 'node:fs/promises';
+import {resolve,join} from 'node:path';
+import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
+
+const destination=resolve('results/submission-kit');
+await mkdir(destination,{recursive:true});
+const revision=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+if(process.env.GITHUB_SHA&&process.env.GITHUB_SHA!==revision)throw Error('Source checkout does not match workflow revision');
+const baseline=JSON.parse(await readFile('results/benchmark.json','utf8'));
+const custom=JSON.parse(await readFile('results/custom-summary.json','utf8'));
+const quality=JSON.parse(await readFile('results/showcase-quality.json','utf8'));
+const build=JSON.parse(await readFile('results/showcase/build.json','utf8'));
+if(baseline.differential.fn!==0||baseline.differential.fp!==0||custom.rows.some(r=>r.expectedBarrier!==r.observedBarrier||r.expectedProbe!==r.observedProbe))throw Error('Measured fixture or custom benchmark mismatch');
+if(quality.rows.length!==9||quality.rows.some(r=>r.horizontalOverflow||r.pageErrors.length||r.violations.some(v=>['serious','critical'].includes(v.impact))))throw Error('Showcase quality gate not satisfied');
+if(process.env.GITHUB_SHA&&build.revision!==revision)throw Error('Showcase revision mismatch');
+execFileSync('git',['archive','--format=zip','--prefix=EqualFlow/','-o',join(destination,'source.zip'),revision]);
+const copies=[
+ ['results/benchmark.json','fixture-benchmark.json'],
+ ['results/custom-summary.json','custom-summary.json'],
+ ['results/custom-evidence.json','custom-evidence.json'],
+ ['results/showcase-quality.json','showcase-quality.json'],
+ ['results/equalflow-judge-demo.html','offline-evidence.html'],
+ ['docs/submission-draft.md','submission-draft.md'],
+ ['docs/demo-storyboard.md','demo-storyboard.md'],
+ ['docs/verified-evaluations.json','historical-evidence-index.json']
+];
+for(const [from,to] of copies)await copyFile(from,join(destination,to));
+await mkdir(join(destination,'showcase'),{recursive:true});
+for(const entry of await readdir('results/showcase',{withFileTypes:true})){
+ if(!entry.isFile())throw Error('Unexpected showcase directory entry');
+ await copyFile(join('results/showcase',entry.name),join(destination,'showcase',entry.name));
+}
+const notes=[
+ '# EqualFlow review package',
+ '',
+ 'Source revision: '+revision,
+ 'This package is a competition review candidate, not a submitted entry.',
+ 'The source archive and current fixture/custom/quality evidence were built from the same checkout.',
+ 'Historical AI/upstream/container evidence links are separate measured runs and are not claimed to use this exact checkout.',
+ 'Open showcase/index.html locally; the interactive teaching example and recorded browser evidence work without a server.',
+ 'The complete live testing application is in source.zip. See its README for installation.',
+ '',
+ 'Public showcase: https://xinxinshen2.github.io/GenHacks-2026/',
+ 'Captioned video review draft (109 seconds, silent, separate historical recording): https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49305208193/artifacts/16761067543',
+ 'The final video still requires human review and upload to the competition-approved video platform.',
+ 'Verify official rules, eligibility and AI disclosure before final submission.',
+ '',
+ 'SHA256 checksums and byte counts for every packaged file are in manifest.json.'
+].join('\n');
+await writeFile(join(destination,'START-HERE.md'),notes+'\n');
+const files=[];
+async function scan(dir,prefix=''){
+ for(const entry of (await readdir(dir,{withFileTypes:true})).sort((a,b)=>a.name.localeCompare(b.name))){
+  const rel=prefix+entry.name;
+  if(entry.isDirectory())await scan(join(dir,entry.name),rel+'/');
+  else if(entry.isFile()&&rel!=='manifest.json'){
+   const bytes=await readFile(join(dir,entry.name));files.push({path:rel,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')});
+  }else if(!entry.isFile())throw Error('Unexpected package entry');
+ }
+}
+await scan(destination);
+await writeFile(join(destination,'manifest.json'),JSON.stringify({schemaVersion:1,revision,generatedAt:new Date().toISOString(),workflowRun:process.env.GITHUB_RUN_ID||null,fixtureCases:baseline.fixtureCount,customCases:custom.caseCount,qualityChecks:quality.rows.length,files},null,2)+'\n');
+console.log('Submission review package assembled with '+files.length+' SHA256-verified file entries.');
