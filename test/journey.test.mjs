@@ -50,3 +50,18 @@ test('reject non-loopback targets and invalid or missing assertions',()=>{
  assert.throws(()=>validateJourney({url:'http://localhost:3000',steps:[{label:'Click',kind:'activate',selector:'button'}]}),/expectation/);
  assert.throws(()=>validateJourney({url:'http://localhost:3000',steps,tabLimit:1000}),/tabLimit/);
 });
+
+test('text submission and checked-state oracle work on both user paths',{timeout:45000},async()=>{
+ const server=createServer((_req,res)=>{
+  res.setHeader('Content-Type','text/html; charset=utf-8');
+  res.end('<!doctype html><html lang="en"><head><title>Native controls</title></head><body><main><h1>Tasks</h1><form><label for="task">Task</label><input id="task" required><button type="submit">Add</button></form><p id="result" role="status"></p><label><input id="done" type="checkbox">Complete task</label></main><script>document.querySelector("form").onsubmit=e=>{e.preventDefault();document.querySelector("#result").textContent=document.querySelector("#task").value}</script></body></html>');
+ }).listen(0,'127.0.0.1');await once(server,'listening');
+ try{
+  const steps=[{label:'Add task',selector:'#task',kind:'text',value:'Test task',commitKey:'Enter',expect:{type:'text',selector:'#result',equals:'Test task'}},{label:'Complete task',selector:'#done',kind:'activate',key:'Space',expect:{type:'checked',selector:'#done',equals:true}}];
+  const report=await investigateJourney({url:'http://127.0.0.1:'+server.address().port,steps});
+  assert.equal(report.before.outcome,'both-pass',JSON.stringify(report.before.keyboard.steps));
+  assert.equal(report.before.keyboard.steps[1].observed,true);
+  assert.throws(()=>validateJourney({url:'http://127.0.0.1:3000',steps:[{...steps[0],commitKey:'Escape'}]}),/commit key/);
+  assert.throws(()=>validateJourney({url:'http://127.0.0.1:3000',steps:[{...steps[1],expect:{...steps[1].expect,equals:'true'}}]}),/boolean/);
+ }finally{await new Promise(r=>server.close(r));}
+});
