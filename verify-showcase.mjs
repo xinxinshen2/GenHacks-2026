@@ -8,6 +8,8 @@ try{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  const active=()=>page.evaluate(()=>document.activeElement.id);
  await page.goto(pathToFileURL(resolve('results/showcase/index.html')).href);
+ await page.getByRole('heading',{name:'Independent evidence and reproducibility'}).waitFor();
+ assert.equal(await page.getByRole('link',{name:'Original CI run and evidence'}).count(),3);
  await page.getByRole('link',{name:'Try a keyboard barrier yourself'}).click();
  await page.getByRole('button',{name:'Reset and focus name'}).click();
  assert.equal(await active(),'name');
