@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "notes": "Historical measured runs; separate evaluation sets, not a pooled accuracy sample. Results link to original CI logs and artifacts.",
+  "evaluations": [
+    {
+      "title": "Adaptive local AI, two-page booking",
+      "model": "qwen2.5:1.5b",
+      "result": "2 of 2 control selections; zero fallback; original keyboard barrier detected; developer-provided comparison build passed both paths.",
+      "scope": "One authored two-step application with competing controls. Not a general model accuracy estimate.",
+      "run": "https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49236136742"
+    },
+    {
+      "title": "Unmodified upstream TodoMVC",
+      "revision": "4a2344b2207a72c680e5c559c72617498fb5b75b",
+      "source": "https://github.com/percy/example-todomvc",
+      "result": "Creating and completing a task passed with both mouse and keyboard; one initial-page axe rule violation in each journey.",
+      "scope": "Two tasks on one independently authored application; no labelled external defect corpus.",
+      "run": "https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49240186541"
+    },
+    {
+      "title": "Packaged live fixture service",
+      "result": "Docker image built and HTTP smoke test passed, including a real browser detection and verified repair.",
+      "scope": "Local container service; not a publicly hosted browser-testing service.",
+      "run": "https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49298363134"
+    }
+  ]
+}
