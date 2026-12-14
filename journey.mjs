@@ -1,6 +1,7 @@
 import {chromium} from 'playwright';
 import axe from 'axe-core';
 import {performance} from 'node:perf_hooks';
+import {chooseTarget} from './adaptive-planner.mjs';
 
 const fail=m=>{throw new Error(m)};
 function localUrl(value){
@@ -30,7 +31,8 @@ export function validateJourney(raw){
   if(s.kind==='activate'){step.key=s.key??'Enter';if(!['Enter','Space'].includes(step.key))fail('Activation key must be Enter or Space');}
   return step;
  });
- return {title:str(raw.title??'Custom journey','title',160),url,afterUrl,tabLimit,steps};
+ if(raw.planning!==undefined&&!['declared','adaptive'].includes(raw.planning))fail('planning must be declared or adaptive');
+ return {title:str(raw.title??'Custom journey','title',160),url,afterUrl,tabLimit,steps,planning:raw.planning??'declared'};
 }
 async function contextFor(browser,url){
  const context=await browser.newContext({viewport:{width:1100,height:800},serviceWorkers:'block',acceptDownloads:false});
@@ -75,12 +77,20 @@ async function verify(page,e){
  }while(Date.now()<deadline);
  return {pass:false,observed:value};
 }
-async function run(browser,url,journey,mode){
+async function run(browser,url,journey,mode,planner=null){
  const context=await contextFor(browser,url);const page=await context.newPage();
- const start=performance.now(),steps=[],trace=[];
+ const start=performance.now(),steps=[],trace=[],selections=[],resolvedSteps=[];
  try{
   await page.goto(url,{waitUntil:'domcontentloaded',timeout:12000});
-  for(const step of journey.steps){
+  for(const original of journey.steps){
+   let step=original;
+   if(planner){
+    let choice;
+    try{choice=await chooseTarget(page,original,planner)}catch(e){choice={selector:original.selector,source:'contract-fallback',note:e.message};}
+    selections.push({label:original.label,...choice});
+    step={...original,selector:choice.selector};
+   }
+   resolvedSteps.push(step);
    const t=performance.now();let result={pass:false,observed:null},reason=null;
    try{
     const l=page.locator(step.selector);await l.waitFor({state:'visible',timeout:4000});
@@ -102,7 +112,7 @@ async function run(browser,url,journey,mode){
    steps.push({label:step.label,target:step.selector,pass:result.pass,expected:step.expect,observed:result.observed,reason,location:page.url(),durationMs:Math.round(performance.now()-t)});
    if(!result.pass)break;
   }
-  return {mode,pass:steps.length===journey.steps.length&&steps.every(s=>s.pass),steps,trace,durationMs:Math.round(performance.now()-start),screenshot:(await page.screenshot({type:'jpeg',quality:70})).toString('base64')};
+  return {mode,pass:steps.length===journey.steps.length&&steps.every(s=>s.pass),steps,trace,selections,resolvedSteps,durationMs:Math.round(performance.now()-start),screenshot:(await page.screenshot({type:'jpeg',quality:70})).toString('base64')};
  }finally{await context.close();}
 }
 async function audit(browser,url){
@@ -113,15 +123,20 @@ async function audit(browser,url){
   return {scope:'Initial page only',violationCount:result.violations.length,violations:result.violations.map(v=>({id:v.id,impact:v.impact,description:v.description,targets:v.nodes.map(n=>n.target)}))};
  }finally{await context.close()}
 }
-async function compare(browser,url,journey){
- const mouse=await run(browser,url,journey,'mouse'),keyboard=await run(browser,url,journey,'keyboard');
- return {mouse,keyboard,staticAudit:await audit(browser,url),barrier:mouse.pass&&!keyboard.pass,outcome:mouse.pass?(keyboard.pass?'both-pass':'keyboard-barrier'):(keyboard.pass?'mouse-failure':'inconclusive-both-fail'),failedStep:keyboard.steps.find(s=>!s.pass)||null};
+async function compare(browser,url,journey,planner=null){
+ const mouse=await run(browser,url,journey,'mouse',planner);
+ const frozenSteps=journey.steps.map((s,i)=>mouse.resolvedSteps[i]??s);
+ const keyboard=await run(browser,url,{...journey,steps:frozenSteps},'keyboard');
+ return {mouse,keyboard,frozenSteps,staticAudit:await audit(browser,url),barrier:mouse.pass&&!keyboard.pass,outcome:mouse.pass?(keyboard.pass?'both-pass':'keyboard-barrier'):(keyboard.pass?'mouse-failure':'inconclusive-both-fail'),failedStep:keyboard.steps.find(s=>!s.pass)||null};
 }
-export async function investigateJourney(raw){
+export async function investigateJourney(raw,{model=process.env.OLLAMA_MODEL,fetcher=fetch}={}){
  const journey=validateJourney(raw),browser=await chromium.launch({headless:true});
  try{
-  const before=await compare(browser,journey.url,journey);
-  const after=journey.afterUrl?await compare(browser,journey.afterUrl,journey):null;
-  return {schemaVersion:4,title:journey.title,url:journey.url,afterUrl:journey.afterUrl,generatedAt:new Date().toISOString(),before,after,repair:{strategy:after?'Developer-provided comparison build':'Not attempted',verified:after?before.barrier&&after.mouse.pass&&after.keyboard.pass:null,regression:after?before.mouse.pass&&!after.mouse.pass:null},limitations:['Only authorized loopback test servers; cross-origin requests blocked','Use disposable test data; both journeys may modify application state','Keyboard exploration is bounded to forward Tab navigation and declared activation keys','Custom journey uses developer-declared actions and independent assertions, not autonomous AI','Initial-page axe audit and task completion are not WCAG certification','Separate browser sessions do not reset shared server-side state']};
+  const planner=journey.planning==='adaptive'?{model,fetcher}:null;
+  const before=await compare(browser,journey.url,journey,planner);
+  const after=journey.afterUrl?await compare(browser,journey.afterUrl,{...journey,steps:before.frozenSteps}):null;
+  const modelSelections=before.mouse.selections.filter(s=>s.source==='ollama-selected').length;
+  const planning={mode:journey.planning,model:planner?model??null:null,modelSelections,fallbacks:before.mouse.selections.length-modelSelections,plannedSteps:before.mouse.selections.length,totalSteps:journey.steps.length,completedWithoutFallback:!!planner&&before.mouse.pass&&modelSelections===journey.steps.length};
+  return {schemaVersion:4,title:journey.title,url:journey.url,afterUrl:journey.afterUrl,generatedAt:new Date().toISOString(),planning,before,after,repair:{strategy:after?'Developer-provided comparison build':'Not attempted',verified:after?before.barrier&&after.mouse.pass&&after.keyboard.pass:null,regression:after?before.mouse.pass&&!after.mouse.pass:null},limitations:['Only authorized loopback test servers; cross-origin requests blocked','Use disposable test data; both journeys may modify application state','Keyboard exploration is bounded to forward Tab navigation and declared activation keys','Adaptive planning, when enabled, maps declared intents to observed controls; it cannot change assertions or discover arbitrary tasks. Keyboard and comparison builds replay the frozen selections','Initial-page axe audit and task completion are not WCAG certification','Separate browser sessions do not reset shared server-side state']};
  }finally{await browser.close()}
 }
