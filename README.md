@@ -1,6 +1,6 @@
 # EqualFlow — Accessibility Evidence Lab
 
-GenHacks 2026 entry, V7. EqualFlow compares a mouse journey with a keyboard-only journey, locates the first observed task barrier, proposes a constrained repair, and replays both paths to verify the outcome. It is an experimental accessibility regression tool, not a WCAG certification service.
+GenHacks 2026 entry, V8 deployment preparation. EqualFlow compares a mouse journey with a keyboard-only journey, locates the first observed task barrier, proposes a constrained repair, and replays both paths to verify the outcome. It is an experimental accessibility regression tool, not a WCAG certification service.
 
 ## Run locally (Windows, macOS or Linux)
 
@@ -59,7 +59,7 @@ The `Upstream application evaluation` workflow checks out [percy/example-todomvc
 
 ## Offline judge demonstration
 
-After `npm run benchmark:custom`, run `npm run build:demo` to produce `results/equalflow-judge-demo.html`. Open the HTML directly in a browser, including offline. It embeds captured screenshots, outcomes, and repair evidence from the six measured custom-app cases; it does not simulate live testing. GitHub Actions generates and uploads this artifact after passing the checks. Run `node build-showcase.mjs` after the fixture and custom benchmarks and offline demo build. This produces `results/showcase/`, a static judge landing page with evidence and measured summaries. CI uploads a separate `judge-showcase-static` artifact. Public hosting has not yet been configured; this is a recorded-evidence site, not a publicly hosted live browser test service.
+After `npm run benchmark:custom`, run `npm run build:demo` to produce `results/equalflow-judge-demo.html`. Open the HTML directly in a browser, including offline. It embeds captured screenshots, outcomes, and repair evidence from the six measured custom-app cases; it does not simulate live testing. GitHub Actions generates and uploads this artifact after passing the checks. Run `node build-showcase.mjs` after the fixture and custom benchmarks and offline demo build. This produces `results/showcase/`, a static judge landing page with evidence and measured summaries. CI uploads a separate `judge-showcase-static` artifact. This is a recorded-evidence site, not a publicly hosted live browser test service. The manual `Publish judge evidence site` workflow is ready: in repository Settings → Pages choose GitHub Actions as the source, then run the workflow from Actions. It publishes only the verified synthetic evidence showcase, not a server or user-supplied reports. No public URL is claimed until deployment succeeds.
 
 ## Scope
 
@@ -85,5 +85,5 @@ This project is being developed with ChatGPT-assisted coding. It uses Express, P
 
 ## Container deployment (optional)
 
-`docker build -t equalflow .` then `docker run --rm -p 127.0.0.1:3000:3000 equalflow`.
-This exposes the fixture-only app locally; public hosting should add rate limits and resource isolation. The Docker image is not yet verified in CI.
+`docker build -t equalflow .` then `docker run --rm --init --memory=2g --shm-size=512m -p 127.0.0.1:3000:3000 equalflow`.
+This exposes the fixture-only app locally. The container runs as an unprivileged user and provides `/healthz`. The `Container deployment verification` workflow builds the image and tests a real browser investigation over HTTP, not merely server startup. Public live hosting would additionally require authentication or rate limits, resource isolation and an appropriate hosting account; the static Pages showcase avoids exposing the browser service. Check the workflow for the actual verification result.
