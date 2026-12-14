@@ -6,7 +6,7 @@ const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefine
 function evidence(path){
  const a=el('article');a.append(el('h3',path.mode+' journey'),el('p',path.pass?'PASS':'FAIL',path.pass?'pass':'fail'));
  const list=el('ol');
- for(const s of path.steps){const li=el('li',s.label+' — '+(s.pass?'PASS':'FAIL'));if(!s.pass)li.append(el('pre',JSON.stringify({expected:s.expected,observed:s.observed,reason:s.reason},null,2)));list.append(li)}a.append(list);
+ for(const s of path.steps){const li=el('li',s.label+' — '+(s.pass?'PASS':'FAIL'));if(!s.pass)li.append(el('pre',JSON.stringify({expected:s.expected,observed:s.observed,precondition:s.precondition,reason:s.reason},null,2)));list.append(li)}a.append(list);
  if(typeof path.screenshot==='string'&&/^[A-Za-z0-9+/=]+$/.test(path.screenshot)){const img=el('img');img.alt=path.mode+' journey final screenshot';img.src='data:image/jpeg;base64,'+path.screenshot;a.append(img)}
  const details=el('details');details.append(el('summary','Focus and operation trace'),el('pre',JSON.stringify(path.trace,null,2)));a.append(details);return a;
 }
