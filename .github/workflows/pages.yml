@@ -10,6 +10,10 @@ on:
       - 'public/interaction.html'
       - 'docs/verified-evaluations.json'
       - 'verify-public.mjs'
+      - 'verify-quality.mjs'
+      - 'public/report.html'
+      - 'build-demo.mjs'
+      - 'journey.mjs'
 permissions:
   contents: read
   pages: write
@@ -35,6 +39,7 @@ jobs:
       - run: node verify-demo.mjs
       - run: node build-showcase.mjs
       - run: node verify-showcase.mjs
+      - run: node verify-quality.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
