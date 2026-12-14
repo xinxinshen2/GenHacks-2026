@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       revision:
-        description: 'Upstream Git commit or ref (empty uses master; exact SHA recorded)'
+        description: 'Upstream Git commit or ref (empty uses the verified revision; exact SHA recorded)'
         required: false
         default: ''
   push:
@@ -31,9 +31,7 @@ jobs:
           UPSTREAM_REVISION: ${{ inputs.revision }}
         run: |
           git clone https://github.com/percy/example-todomvc.git third-party/todomvc
-          if [ -n "$UPSTREAM_REVISION" ]; then
-            git -C third-party/todomvc checkout --detach "$UPSTREAM_REVISION"
-          fi
+          git -C third-party/todomvc checkout --detach "${UPSTREAM_REVISION:-4a2344b2207a72c680e5c559c72617498fb5b75b}"
           git -C third-party/todomvc rev-parse HEAD
           cd third-party/todomvc
           npm ci --ignore-scripts --omit=dev
