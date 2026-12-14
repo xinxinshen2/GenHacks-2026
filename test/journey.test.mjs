@@ -8,23 +8,26 @@ const steps=[
  {label:'Confirm',selector:'[data-test=confirm]',kind:'activate',expect:{type:'text',selector:'[data-test=status]',equals:'Confirmed'}}
 ];
 test('external local application: cross-page journey and comparison build', {timeout:90000},async()=>{
- let fixed=false;
+ const build=async fixed=>{
  const server=createServer((req,res)=>{
   res.setHeader('Content-Type','text/html; charset=utf-8');
   const content=req.url==='/confirm'?(fixed?'<button data-test="confirm">Confirm</button>':'<div role="button" data-test="confirm">Confirm</div>')+'<p data-test="status">Pending</p><script>document.querySelector("[data-test=confirm]").onclick=()=>document.querySelector("[data-test=status]").textContent="Confirmed"</script>':'<button data-test="next" onclick="location.href=\'/confirm\'">Continue</button>';
   res.end('<!doctype html><html lang="en"><head><title>Independent test app</title></head><body><main><h1>Test checkout</h1>'+content+'</main></body></html>');
  }).listen(0,'127.0.0.1');await once(server,'listening');
- const url='http://127.0.0.1:'+server.address().port;
+ return {server,url:'http://127.0.0.1:'+server.address().port};
+ };
+ const original=await build(false),fixed=await build(true);
  try{
-  const before=await investigateJourney({url,steps});
-  assert.equal(before.before.outcome,'keyboard-barrier');
-  assert.equal(before.before.failedStep.label,'Confirm');
-  assert.equal(before.before.mouse.steps[0].observed,'/confirm');
-  fixed=true;
-  const after=await investigateJourney({url,steps});
-  assert.equal(after.before.outcome,'both-pass');
-  assert.equal(after.before.keyboard.steps.length,2);
- }finally{await new Promise(r=>server.close(r));}
+  const report=await investigateJourney({url:original.url,afterUrl:fixed.url,steps});
+  assert.equal(report.before.outcome,'keyboard-barrier',JSON.stringify(report.before.keyboard.steps));
+  assert.equal(report.before.failedStep.label,'Confirm',JSON.stringify(report.before.keyboard.steps));
+  assert.equal(report.before.mouse.steps[0].observed,'/confirm');
+  assert.equal(report.before.keyboard.steps[0].observed,'/confirm');
+  assert.equal(report.after.outcome,'both-pass',JSON.stringify(report.after.keyboard.steps));
+  assert.equal(report.after.keyboard.steps.length,2);
+  assert.equal(report.repair.verified,true);
+  assert.equal(report.repair.regression,false);
+ }finally{await Promise.all([original,fixed].map(b=>new Promise(r=>b.server.close(r))));}
 });
 test('reject non-loopback targets and invalid or missing assertions',()=>{
  assert.throws(()=>validateJourney({url:'https://example.com',steps}),/loopback/);
