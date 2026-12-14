@@ -3,7 +3,7 @@
 :root{--ink:#152d35;--muted:#536b72;--accent:#12634f;--line:#cadcd5;--surface:#f1f6f4}*{box-sizing:border-box}body{margin:0;font:15px/1.55 system-ui,sans-serif;color:var(--ink);background:var(--surface)}header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:center;background:#142e36;color:#fff;padding:20px max(24px,calc((100vw - 1080px)/2))}header a{color:#d5eee5;margin-left:16px}main{max-width:1080px;margin:auto;padding:28px 24px 64px}h1{font-size:clamp(30px,5vw,44px);letter-spacing:-1.5px;line-height:1.12;margin:12px 0}h2{font-size:21px;margin:0 0 12px}.muted{color:var(--muted)}.panel,fieldset{background:white;border:1px solid var(--line);border-radius:14px;padding:22px;margin:18px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}label{display:block;font-weight:650}input,select,button,textarea{font:inherit}input,select,textarea{width:100%;padding:10px;border:1px solid #78958b;color:var(--ink);background:#fff;border-radius:7px;margin:5px 0 12px}button{padding:10px 16px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-weight:700;cursor:pointer}button.secondary{background:white;color:var(--accent)}button:disabled{opacity:.6;cursor:not-allowed}legend{font-weight:750;padding:0 8px}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:13px;background:#eaf3ee;border-radius:8px}*:focus-visible{outline:3px solid #aa5900;outline-offset:3px}.step{margin:12px 0;background:#fbfdfc}.step label{font-size:14px}.eyebrow{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);font-weight:bold}#status{min-height:24px}.check{width:auto;margin:0 5px 0 0}.danger{color:#a42c37}a{color:var(--accent)}[hidden]{display:none!important}@media(max-width:700px){.grid{grid-template-columns:1fr}header a{margin:0 12px 0 0}}
 </style></head><body>
 <header><strong>EqualFlow / STUDIO</strong><nav aria-label="Workspace"><a href="./">Fixture lab</a><a href="./report.html">Evidence viewer</a></nav></header>
-<main><div class="eyebrow">Developer workspace · V6</div><h1>Define the journey. Verify the outcome.</h1><p class="muted">Create a local test contract with independent expected states. Export it and run the EqualFlow CLI. No website is scanned from this editor and no report is uploaded.</p>
+<main><div class="eyebrow">Developer workspace · V7</div><h1>Define the journey. Verify the outcome.</h1><p class="muted">Create a local test contract with independent expected states. Export it and run the EqualFlow CLI. No website is scanned from this editor and no report is uploaded.</p>
 <form id="builder"><section class="panel"><h2>01 / Target environment</h2><label for="title">Journey title</label><input id="title" required maxlength="160" value="Scholarship application"><div class="grid"><div><label for="url">Original local test URL</label><input id="url" type="url" required value="http://127.0.0.1:3000/fixture/unfocusable"></div><div><label for="afterUrl">Comparison build URL (optional)</label><input id="afterUrl" type="url" value="http://127.0.0.1:3000/fixture/unfocusable?repaired=1"></div></div><label for="limit">Maximum forward Tab presses per step</label><input id="limit" type="number" required min="1" max="100" value="40"><label><input class="check" type="checkbox" id="adaptive"> Enable adaptive local AI target selection</label><label><input class="check" type="checkbox" id="probeRepair"> Experimentally test a runtime keyboard repair</label><p class="muted">A repair probe changes only an isolated browser session. It never edits your app or proves that the fix was deployed.</p><p class="muted">Requires OLLAMA_MODEL. The reference selector remains a fallback; the model cannot change your expected states. Use authorized loopback development servers and disposable test data only.</p></section>
 <section class="panel"><h2>02 / Ordered actions</h2><p class="muted">Use a unique CSS selector, e.g. #submit or [data-testid="submit"]. Assertions must be independently defined, not supplied by the model.</p><div id="steps"></div><div class="actions"><button class="secondary" type="button" id="add">Add action</button><button class="secondary" type="button" id="example">Load example</button></div></section>
 <section class="panel"><h2>03 / Export and run locally</h2><div class="actions"><button type="submit">Export journey.json</button><button class="secondary" type="button" id="preview">Preview contract</button></div><p id="status" role="status" aria-live="polite"></p><pre id="json" hidden></pre><p>Save the exported file in the project folder and run:</p><pre>npm run audit -- journey.json results/custom-journey.json</pre><p>Then open <a href="./report.html">Evidence viewer</a> and select your result file.</p></section></form></main>
@@ -27,12 +27,13 @@ function add(s={}){
  field(grid,'input','Action description','label',s.label||'');field(grid,'input','Reference CSS selector','selector',s.selector||'');
  const kind=field(grid,'select','Action type','kind',s.kind||'activate',['activate','text']);
  const val=field(grid,'input','Text to enter','value',s.value||'');
+ const commit=field(grid,'select','After entering text','commitKey',s.commitKey||'none',['none','Enter']);
  const key=field(grid,'select','Keyboard activation key','key',s.key||'Enter',['Enter','Space']);
- const expect=field(grid,'select','Expected state type','expectType',s.expect?.type||'text',['text','value','path','visible']);
+ const expect=field(grid,'select','Expected state type','expectType',s.expect?.type||'text',['text','value','path','visible','checked']);
  const target=field(grid,'input','Expected state selector','expectSelector',s.expect?.selector||'');
  const equals=field(grid,'input','Expected state value','equals',String(s.expect?.equals??''));
  function update(){
-  val.wrap.hidden=kind.input.value!=='text';val.input.disabled=val.wrap.hidden;val.input.required=false;
+  val.wrap.hidden=kind.input.value!=='text';val.input.disabled=val.wrap.hidden;val.input.required=false;commit.wrap.hidden=kind.input.value!=='text';commit.input.disabled=commit.wrap.hidden;
   key.wrap.hidden=kind.input.value!=='activate';key.input.disabled=key.wrap.hidden;
   target.wrap.hidden=expect.input.value==='path';target.input.disabled=target.wrap.hidden;
   equals.input.required=false;
@@ -52,11 +53,11 @@ function read(){
  for(const fs of $('steps').children){
   const get=n=>fs.querySelector('[data-field="'+n+'"]').value;
   const type=get('expectType'),raw=get('equals');
-  if(type==='visible'&&!['true','false'].includes(raw))throw Error('Visibility expects true or false.');
-  const expect={type,equals:type==='visible'?raw==='true':raw};
+  if(['visible','checked'].includes(type)&&!['true','false'].includes(raw))throw Error('Boolean expectations require true or false.');
+  const expect={type,equals:['visible','checked'].includes(type)?raw==='true':raw};
   if(type!=='path')expect.selector=get('expectSelector');
   const step={label:get('label'),selector:get('selector'),kind:get('kind'),expect};
-  if(step.kind==='text')step.value=get('value');else step.key=get('key');
+  if(step.kind==='text'){step.value=get('value');if(get('commitKey')==='Enter')step.commitKey='Enter';}else step.key=get('key');
   result.steps.push(step);
  }
  if(!result.steps.length)throw Error('Add at least one action.');
