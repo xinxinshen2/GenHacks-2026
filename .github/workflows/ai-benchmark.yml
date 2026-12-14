@@ -6,6 +6,8 @@ on:
       - '.github/workflows/ai-benchmark.yml'
       - 'ai-benchmark.mjs'
       - 'planner.mjs'
+      - 'adaptive-planner.mjs'
+      - 'adaptive-benchmark.mjs'
 jobs:
   benchmark:
     runs-on: ubuntu-latest
@@ -30,6 +32,7 @@ jobs:
           docker image inspect ollama/ollama:latest --format '{{json .RepoDigests}}'
           curl -fsS http://127.0.0.1:11434/api/tags
       - run: node ai-benchmark.mjs
+      - run: node adaptive-benchmark.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
