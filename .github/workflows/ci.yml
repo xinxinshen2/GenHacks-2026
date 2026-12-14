@@ -18,6 +18,7 @@ jobs:
       - run: npm run benchmark
       - run: npm run benchmark:custom
       - run: npm run build:demo
+      - run: node verify-demo.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: equalflow-evidence
