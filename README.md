@@ -53,6 +53,10 @@ npm run benchmark
 
 The test suite executes Chromium against 32 controlled fixtures spanning scholarship, clinic, checkout, public service, and career forms; five related variants per domain plus a shared application-failure control and six additional cases (consent dialog, notification preferences, and onboarding wizard). The benchmark writes measured results and raw evidence to `results/`. GitHub Actions is configured to run these commands and upload the evidence. Results are not pre-populated or claimed before execution.
 
+## Offline judge demonstration
+
+After `npm run benchmark:custom`, run `npm run build:demo` to produce `results/equalflow-judge-demo.html`. Open the HTML directly in a browser, including offline. It embeds captured screenshots, outcomes, and repair evidence from the six measured custom-app cases; it does not simulate live testing. GitHub Actions generates and uploads this artifact after passing the checks. A publicly hosted interactive demo remains a separate deployment task.
+
 ## Scope
 
 - Independent browser contexts for mouse and keyboard journeys.
