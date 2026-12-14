@@ -1,6 +1,6 @@
 # EqualFlow — Accessibility Evidence Lab
 
-GenHacks 2026 entry, V4. EqualFlow compares a mouse journey with a keyboard-only journey, locates the first observed task barrier, proposes a constrained repair, and replays both paths to verify the outcome. It is an experimental accessibility regression tool, not a WCAG certification service.
+GenHacks 2026 entry, V5. EqualFlow compares a mouse journey with a keyboard-only journey, locates the first observed task barrier, proposes a constrained repair, and replays both paths to verify the outcome. It is an experimental accessibility regression tool, not a WCAG certification service.
 
 ## Run locally (Windows, macOS or Linux)
 
@@ -24,9 +24,9 @@ $env:OLLAMA_MODEL = "your-installed-model"
 npm start
 ```
 
-The model sees initially visible controls; dynamically revealed steps may require the reference fallback. Select the AI planning checkbox to request model-based planning; an invalid or unavailable model response falls back to the trusted reference plan and is labelled. Without Ollama, all browser testing and repair verification still work. Model explanations are advisory and not used to determine test outcomes. No paid API is required.
+The fixture-lab model sees initially visible controls; the separate V5 custom journey planner observes each new page or step. Select the AI planning checkbox to request model-based planning; an invalid or unavailable model response falls back to the trusted reference plan and is labelled. Without Ollama, all browser testing and repair verification still work. Model explanations are advisory and not used to determine test outcomes. No paid API is required.
 
-## Test your own application (V4)
+## Test your own application (V5)
 
 Use a disposable test environment that you own or are authorized to test. The CLI accepts an explicit journey contract, CSS selectors, and independently declared state assertions. It supports navigation across same-origin pages and comparing two local builds.
 
@@ -36,9 +36,9 @@ Start the fixture lab in one terminal (`npm start`), then in another:
 npm run audit -- examples/journey.json results/custom-journey.json
 ```
 
-For your own application, copy `examples/journey.json`, replace the URL and steps, and run the same command. `afterUrl` is optional. The expected state can be text, input value, URL path including query, or visibility. Activate controls with the declared Enter or Space key. Only loopback HTTP(S) addresses are accepted. Cross-origin browser requests are restricted; do not treat the CLI as a security sandbox for untrusted sites. Never use production credentials or real customer data. Each path uses a fresh browser context, but server-side state must be reset or isolated by the developer.
+Open http://127.0.0.1:3000/studio.html to build a contract visually and export it without uploading target data. Alternatively, copy `examples/journey.json`, replace the URL and steps, and run the same command. `afterUrl` is optional. The expected state can be text, input value, URL path including query, or visibility. Activate controls with the declared Enter or Space key. Only loopback HTTP(S) addresses are accepted. Cross-origin browser requests are restricted; do not treat the CLI as a security sandbox for untrusted sites. Never use production credentials or real customer data. Each path uses a fresh browser context, but server-side state must be reset or isolated by the developer.
 
-Open http://127.0.0.1:3000/report.html and choose the exported JSON to inspect evidence locally. The viewer does not upload it. The CLI exits nonzero if the required journey fails or execution errors. V4 custom journeys use declared actions, not the experimental model planner.
+Open http://127.0.0.1:3000/report.html and choose the exported JSON to inspect evidence locally. The viewer does not upload it. The CLI exits nonzero if the required journey fails or execution errors. Set `planning` to `adaptive` (or enable the Studio checkbox), and set `OLLAMA_MODEL` to a local model. The adaptive planner observes visible, uniquely identifiable controls before each mouse action, including controls appearing on later pages. The keyboard journey and comparison build replay the same selected targets. Developer-authored expected states remain independent. Missing/invalid model selections are explicitly counted as fallbacks. This is semantic target selection, not open-ended autonomous task discovery. The current implementation requires stable IDs, test attributes, or unique names. Run `npm run benchmark:adaptive` for the small live-model multi-page experiment.
 
 ## Real verification
 
@@ -55,7 +55,7 @@ The test suite executes Chromium against 32 controlled fixtures spanning scholar
 - Actual task-state assertions, first failure localization, focus traces and screenshots.
 - axe-core WCAG-tagged automated audit.
 - Evidence-selected runtime patches and verified HTML source changes for custom buttons; known fixture replacement for unsupported repairs. Both paths are replayed, and source changes are exportable.
-- Optional local LLM planning from live DOM controls, validated against observed controls and independent assertions; optional evidence explanation.
+- Optional local LLM planning from live DOM controls, validated against observed controls and independent assertions; adaptive stepwise targeting on custom local journeys; optional evidence explanation.
 - Fixture web lab plus a separate CLI for authorized loopback development applications. Arbitrary public-site scanning and automatic modification of repository files are intentionally not supported.
 
 Runtime and HTML source repairs are deterministic constrained candidates, not AI-generated source code. The source candidate is replayed by intercepting the fixture response in isolated browser contexts; it is not automatically applied to project files. Reference fixture repairs are explicitly labelled. The 32 synthetic fixtures are not a statistically representative benchmark. A wrong but valid model-selected control can fail the independent assertion. If both journeys fail, the result is inconclusive, not an isolated keyboard barrier. The planner cannot modify the oracle or execute arbitrary code. A passing task does not prove full accessibility. The static baseline counts any axe violation, so its comparison with task barriers is exploratory rather than a category-matched evaluation.
