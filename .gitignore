@@ -3,3 +3,5 @@ results/
 .env
 playwright-report/
 test-results/
+
+third-party/
