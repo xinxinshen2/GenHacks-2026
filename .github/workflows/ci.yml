@@ -21,6 +21,7 @@ jobs:
       - run: node verify-demo.mjs
       - run: node build-showcase.mjs
       - run: node verify-showcase.mjs
+      - run: node verify-quality.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: equalflow-evidence
