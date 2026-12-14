@@ -1,0 +1,40 @@
+name: Record real browser demo
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'record-demo.mjs'
+      - '.github/workflows/record-demo.yml'
+permissions:
+  contents: read
+jobs:
+  recording:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts
+      - run: npx playwright install --with-deps chromium
+      - run: npm run benchmark
+      - run: npm run benchmark:custom
+      - run: npm run build:demo
+      - run: node build-showcase.mjs
+      - run: node verify-showcase.mjs
+      - name: Record actual browser interactions
+        run: node record-demo.mjs
+      - name: Encode captioned review draft
+        run: |
+          ffmpeg -hide_banner -loglevel error -y -i results/recording/equalflow-demo.webm -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p -movflags +faststart results/recording/equalflow-demo.mp4
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 results/recording/equalflow-demo.mp4 | tee results/recording/duration.txt
+          awk '{if ($1 <= 0 || $1 > 180) exit 1}' results/recording/duration.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: equalflow-captioned-video-draft
+          path: |
+            results/recording/equalflow-demo.mp4
+            results/recording/caption-timeline.json
+            results/recording/duration.txt
