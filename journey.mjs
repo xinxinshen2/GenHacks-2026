@@ -27,6 +27,12 @@ export function validateJourney(raw){
    if(typeof assertion.equals!=='boolean')fail('Visibility/checked expectation must be boolean');
   }else if(typeof assertion.equals!=='string'||assertion.equals.length>2000)fail('Expected value must be text');
   expect.equals=assertion.equals;
+  if(Object.hasOwn(assertion,'before')){
+   const value=assertion.before;
+   if(['visible','checked'].includes(expect.type)?typeof value!=='boolean':typeof value!=='string'||value.length>2000)fail('Invalid assertion before value');
+   if(value===expect.equals)fail('Assertion before and equals must differ');
+   expect.before=value;
+  }
   const step={label:str(s.label,'label',160),selector:str(s.selector,'selector'),kind:s.kind,expect};
   if(s.kind==='text'){if(typeof s.value!=='string'||s.value.length>500)fail('Text value required');step.value=s.value;if(s.commitKey!==undefined){if(s.commitKey!=='Enter')fail('Text commit key must be Enter');step.commitKey=s.commitKey;}}
   if(s.kind==='activate'){step.key=s.key??'Enter';if(!['Enter','Space'].includes(step.key))fail('Activation key must be Enter or Space');}
@@ -65,8 +71,9 @@ async function keyboardReach(page,locator,limit,trace){
 async function observed(page,e){
  if(e.type==='path')return new URL(page.url()).pathname+new URL(page.url()).search;
  const l=page.locator(e.selector);
- if(e.type==='visible')return l.isVisible();
- if(await l.count()!==1)return null;
+ const count=await l.count();
+ if(e.type==='visible')return count===0?false:count===1?l.isVisible():null;
+ if(count!==1)return null;
  if(e.type==='value')return l.inputValue({timeout:500});
  if(e.type==='checked')return l.isChecked({timeout:500});
  return (await l.textContent({timeout:500}))?.trim()??null;
@@ -94,9 +101,13 @@ async function run(browser,url,journey,mode,planner=null,candidate=null){
     step={...original,selector:choice.selector};
    }
    resolvedSteps.push(step);
-   const t=performance.now();let result={pass:false,observed:null},reason=null,control=null;
+   const t=performance.now();let result={pass:false,observed:null},reason=null,control=null,precondition=null;
    const startPath=new URL(page.url()).pathname+new URL(page.url()).search;
    try{
+    if(Object.hasOwn(step.expect,'before')){
+     precondition=await verify(page,{...step.expect,equals:step.expect.before});
+     if(!precondition.pass)throw Error('Required initial state not reached; action not attempted');
+    }
     const l=page.locator(step.selector);await l.waitFor({state:'visible',timeout:4000});
     if(await l.count()!==1)throw Error('Target selector must match one element');
     control=await l.evaluate(e=>({tag:e.tagName,role:e.getAttribute('role'),tabIndex:e.tabIndex,disabled:e.getAttribute('aria-disabled')==='true'||!!e.disabled}));
@@ -115,7 +126,7 @@ async function run(browser,url,journey,mode,planner=null,candidate=null){
     result=await verify(page,step.expect);
     if(!result.pass)reason='Independent expected state not reached';
    }catch(e){reason=e.message;}
-   steps.push({index,kind:step.kind,startPath,control,label:step.label,target:step.selector,pass:result.pass,expected:step.expect,observed:result.observed,reason,location:page.url(),durationMs:Math.round(performance.now()-t)});
+   steps.push({index,kind:step.kind,startPath,control,label:step.label,target:step.selector,pass:result.pass,expected:step.expect,observed:result.observed,precondition,reason,location:page.url(),durationMs:Math.round(performance.now()-t)});
    if(!result.pass)break;
   }
   return {mode,pass:steps.length===journey.steps.length&&steps.every(s=>s.pass),steps,trace,selections,resolvedSteps,durationMs:Math.round(performance.now()-start),screenshot:(await page.screenshot({type:'jpeg',quality:70})).toString('base64')};
@@ -133,7 +144,9 @@ async function compare(browser,url,journey,planner=null,candidate=null){
  const mouse=await run(browser,url,journey,'mouse',planner,candidate);
  const frozenSteps=journey.steps.map((s,i)=>mouse.resolvedSteps[i]??s);
  const keyboard=await run(browser,url,{...journey,steps:frozenSteps},'keyboard',null,candidate);
- return {mouse,keyboard,frozenSteps,staticAudit:await audit(browser,url),barrier:mouse.pass&&!keyboard.pass,outcome:mouse.pass?(keyboard.pass?'both-pass':'keyboard-barrier'):(keyboard.pass?'mouse-failure':'inconclusive-both-fail'),failedStep:keyboard.steps.find(s=>!s.pass)||null};
+ const invalidPrecondition=[mouse,keyboard].some(path=>path.steps.some(s=>s.precondition?.pass===false));
+ const barrier=!invalidPrecondition&&mouse.pass&&!keyboard.pass;
+ return {mouse,keyboard,frozenSteps,staticAudit:await audit(browser,url),barrier,outcome:invalidPrecondition?'inconclusive-precondition':mouse.pass?(keyboard.pass?'both-pass':'keyboard-barrier'):(keyboard.pass?'mouse-failure':'inconclusive-both-fail'),failedStep:keyboard.steps.find(s=>!s.pass)||null};
 }
 export async function investigateJourney(raw,{model=process.env.OLLAMA_MODEL,fetcher=fetch}={}){
  const journey=validateJourney(raw),browser=await chromium.launch({headless:true});
