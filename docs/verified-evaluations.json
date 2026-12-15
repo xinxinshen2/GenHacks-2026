@@ -43,6 +43,13 @@
       "result": "3/5 authored flows passed all criteria; 4/6 exact targets. Correctly detected and verified a custom control repair. Two flows failed due to incorrect selected targets, including one instruction-like page label. Both were classified inconclusive, not accessibility failures.",
       "scope": "Newly authored after model comparison, not a blind external corpus. This historical version invalidated claims after selection; later code blocks invalid selections before executing them. No claim of injection immunity.",
       "run": "https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49511577125"
+    },
+    {
+      "title": "Challenge regression after target guard",
+      "model": "qwen3:8b",
+      "result": "Repeat of the same five challenge flows: 5/5 passed, 6/6 exact model-selected targets, zero fallback, one verified custom-control repair. Earlier 3/5 result is retained.",
+      "scope": "Known development regression tasks; no independent generalization claim or guarantee of prompt-injection resistance. Full software regression tested wrong-target action blocking separately (run 49512770359).",
+      "run": "https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49512770381"
     }
   ]
 }
