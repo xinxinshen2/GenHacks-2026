@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
+import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
 import {createApp} from '../server.mjs';
 import {validateJourney,investigateJourney} from '../journey.mjs';
@@ -37,6 +38,16 @@ test('journey studio exports a valid editable contract in a real browser',{timeo
   await page.getByRole('status').filter({hasText:'Report loaded locally'}).waitFor();
   assert.equal(await page.getByText('keyboard-barrier',{exact:true}).count(),1);
   assert.equal(await page.getByText('both-pass',{exact:true}).count(),1);
+  await page.getByText('Preview issue text',{exact:true}).click();
+  const draft=await page.locator('#issue-draft').inputValue();
+  assert.match(draft,/Classification: keyboard-barrier/);
+  assert.match(draft,/Select programme/);
+  assert.match(draft,/Verified comparison repair: yes/);
+  const issueDownload=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Download issue.md'}).click();
+  const downloaded=await issueDownload;
+  assert.equal(downloaded.suggestedFilename(),'equalflow-issue.md');
+  assert.equal(await readFile(await downloaded.path(),'utf8'),draft);
   await page.goto(base+'/studio.html');
   await page.getByRole('checkbox',{name:'Enable adaptive local AI target selection'}).check();
   await page.getByRole('button',{name:'Add action'}).click();
