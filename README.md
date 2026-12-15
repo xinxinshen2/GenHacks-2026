@@ -91,3 +91,7 @@ This project is being developed with ChatGPT-assisted coding. It uses Express, P
 
 `docker build -t equalflow .` then `docker run --rm --init --memory=2g --shm-size=512m -p 127.0.0.1:3000:3000 equalflow`.
 This exposes the fixture-only app locally. The container runs as an unprivileged user and provides `/healthz`. The `Container deployment verification` workflow builds the image and tests a real browser investigation over HTTP, not merely server startup. Public live hosting would additionally require authentication or rate limits, resource isolation and an appropriate hosting account; the static Pages showcase avoids exposing the browser service. Check the workflow for the actual verification result.
+
+### Optional high-accuracy local AI
+
+The [three-model CPU experiment](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49509686185) measured Qwen3 8B at 24/24 semantic selections and 2/2 strict upstream journeys, versus Qwen2.5 1.5B at 18/24 and 0/2 and Qwen3 4B at 12/24 and 0/2. These are narrow, authored tests, not general accuracy. Install Ollama and run `ollama pull qwen3:8b`, then set `OLLAMA_MODEL=qwen3:8b` in your environment (PowerShell: `$env:OLLAMA_MODEL='qwen3:8b'`) before starting an adaptive audit. The deterministic engine works without this model. See [model selection protocol](docs/model-selection.md).
