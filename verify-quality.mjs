@@ -13,10 +13,11 @@ try{
   const page=await browser.newPage({viewport:{width,height:900}});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   try{
-   for(const file of ['index.html','interaction.html','evidence.html','studio.html','report.html']){
+   for(const file of ['index.html','interaction.html','evidence.html','studio.html','report.html','real-apps.html']){
     await page.goto(pathToFileURL(resolve('results/showcase',file)).href);
     if(file==='interaction.html')await page.getByRole('button',{name:'Corrected: native control'}).click();
     if(file==='evidence.html'){await page.locator('#embedded-panel').waitFor({state:'visible'});await page.locator('#embedded-select').selectOption('4');}
+    if(file==='real-apps.html')await page.getByText('Actual sequential focus evidence',{exact:true}).first().click();
     if(file==='studio.html')await page.getByRole('button',{name:'Preview contract'}).click();
     if(file==='report.html'){
      await page.locator('#file').setInputFiles({name:'actual-evidence.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(capturedReport))});
