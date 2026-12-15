@@ -33,3 +33,15 @@ After richer native role and item context discovery, Qwen2.5 1.5B achieved 2/2 s
 ### Revalidation after fail-closed target guard
 
 The repeated five-flow suite at [run 49512770381](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49512770381) passed 5/5 with 6/6 exact model-selected targets, zero fallback, and one verified runtime repair. The previous 3/5 result remains in the record. The suite was already known during the changes; this is a regression result, not independent generalization or proof of resistance to arbitrary prompt injection. The [full browser verification](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49512770359) passed 19/19 tests, including blocking wrong-target actions before execution or replay.
+
+## Measured resource use (original scale comparison)
+
+The downloaded artifacts of run 49509686185 provide the model digest, Q4_K_M quantization, and actual sampled Docker container memory. These are sampled maxima, not guaranteed peaks or total machine RAM. Per-case duration includes target selection and scoring overhead; wall time includes browser setup and all 24 semantic cases.
+
+| Model | Downloaded model bytes | Max sampled container GiB | Median case seconds | Total semantic seconds |
+|---|---:|---:|---:|---:|
+| Qwen2.5 1.5B | 986061892 | 1.338 | 1.800 | 48.375 |
+| Qwen3 4B | 2497293931 | 3.833 | 3.133 | 82.664 |
+| Qwen3 8B | 5225388164 | 6.217 | 5.439 | 142.563 |
+
+[1.5B raw artifact](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49509686185/artifacts/16863882510) · [4B raw artifact](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49509686185/artifacts/16863732421) · [8B raw artifact](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49509686185/artifacts/16863004964). No GPU was explicitly requested by the workflow; the 4B service reported a nonzero `size_vram` field, so this is not a controlled identical-hardware latency study. 8B and 1.5B reported zero VRAM. Model tags can change; retain the original digest and environment metadata. The final fixture planner uses exact-target validation with transparent fallback; a later six-fixture run accepted 6/6 1.5B plans without fallback ([run 49515824306](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49515824306)); the separate semantic evaluation was 14/24.
