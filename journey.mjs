@@ -35,7 +35,7 @@ export function validateJourney(raw){
   }
   const step={label:str(s.label,'label',160),selector:str(s.selector,'selector'),kind:s.kind,expect};
   if(s.kind==='text'){if(typeof s.value!=='string'||s.value.length>500)fail('Text value required');step.value=s.value;if(s.commitKey!==undefined){if(s.commitKey!=='Enter')fail('Text commit key must be Enter');step.commitKey=s.commitKey;}}
-  if(s.kind==='activate'){step.key=s.key??'Enter';if(!['Enter','Space'].includes(step.key))fail('Activation key must be Enter or Space');}
+  if(s.kind==='activate'){step.key=s.key??'Enter';if(!['Enter','Space'].includes(step.key))fail('Activation key must be Enter or Space');if(s.mouseAction!==undefined){if(!['click','double-click'].includes(s.mouseAction))fail('Mouse activation must be click or double-click');step.mouseAction=s.mouseAction;}}
   return step;
  });
  if(raw.planning!==undefined&&!['declared','adaptive'].includes(raw.planning))fail('planning must be declared or adaptive');
@@ -131,9 +131,9 @@ async function run(browser,url,journey,mode,planner=null,candidate=null){
     control=await l.evaluate(e=>({tag:e.tagName,role:e.getAttribute('role'),tabIndex:e.tabIndex,disabled:e.getAttribute('aria-disabled')==='true'||!!e.disabled}));
     if(candidate&&candidate.stepIndex===index&&candidate.path===startPath&&candidate.selector===step.selector)await applyRepair(l,candidate);
     if(mode==='mouse'){
-     await l.click({timeout:3000});
+     if(step.kind==='activate'&&step.mouseAction==='double-click')await l.dblclick({timeout:3000});else await l.click({timeout:3000});
      if(step.kind==='text'){await l.fill(step.value,{timeout:3000});if(step.commitKey)await l.press(step.commitKey,{timeout:3000});}
-     trace.push({action:'Mouse '+step.kind,target:step.selector,focus:await focusInfo(page).catch(()=>null)});
+     trace.push({action:step.mouseAction==='double-click'?'Mouse double-click':'Mouse '+step.kind,target:step.selector,focus:await focusInfo(page).catch(()=>null)});
     }else{
      await keyboardReach(page,l,journey.tabLimit,trace);
      const focusBefore=await focusInfo(page);
@@ -144,7 +144,7 @@ async function run(browser,url,journey,mode,planner=null,candidate=null){
     result=await verify(page,step.expect);
     if(!result.pass)reason='Independent expected state not reached';
    }catch(e){reason=e.message;}
-   steps.push({index,kind:step.kind,startPath,control,label:step.label,target:step.selector,pass:result.pass,expected:step.expect,observed:result.observed,precondition,targetIdentity,reason,location:page.url(),durationMs:Math.round(performance.now()-t)});
+   steps.push({index,kind:step.kind,mouseAction:step.mouseAction??'click',startPath,control,label:step.label,target:step.selector,pass:result.pass,expected:step.expect,observed:result.observed,precondition,targetIdentity,reason,location:page.url(),durationMs:Math.round(performance.now()-t)});
    if(!result.pass)break;
   }
   return {mode,pass:steps.length===journey.steps.length&&steps.every(s=>s.pass),steps,trace,selections,resolvedSteps,durationMs:Math.round(performance.now()-start),screenshot:(await page.screenshot({type:'jpeg',quality:70})).toString('base64')};
