@@ -11,7 +11,7 @@ permissions:
 jobs:
   evaluate:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 35
     env:
       OLLAMA_MODEL: qwen3:8b
     steps:
@@ -23,6 +23,12 @@ jobs:
           node-version: '22'
       - run: npm install --ignore-scripts
       - run: npx playwright install --with-deps chromium
+      - name: Obtain pinned upstream application
+        run: |
+          git clone https://github.com/percy/example-todomvc.git third-party/todomvc
+          git -C third-party/todomvc checkout --detach 4a2344b2207a72c680e5c559c72617498fb5b75b
+          cd third-party/todomvc
+          npm ci --ignore-scripts --omit=dev
       - name: Start bounded CPU inference
         run: |
           mkdir -p results
@@ -34,7 +40,18 @@ jobs:
           docker exec equalflow-ollama ollama pull "$OLLAMA_MODEL"
           curl -fsS http://127.0.0.1:11434/api/tags > results/model-tags.json
           docker image inspect ollama/ollama:latest --format '{{json .RepoDigests}}' > results/ollama-image-digest.json
-      - run: node ai-challenge-benchmark.mjs
+      - name: Final model regression suite
+        shell: bash
+        run: |
+          set +e
+          node semantic-selection-benchmark.mjs
+          semantic_status=$?
+          node upstream-ai-benchmark.mjs
+          upstream_status=$?
+          node ai-challenge-benchmark.mjs
+          challenge_status=$?
+          printf '{"semanticExit":%s,"upstreamExit":%s,"challengeExit":%s,"revision":"%s"}\n' "$semantic_status" "$upstream_status" "$challenge_status" "$GITHUB_SHA" > results/release-model-status.json
+          if [ "$semantic_status" -ne 0 ] || [ "$upstream_status" -ne 0 ] || [ "$challenge_status" -ne 0 ]; then exit 1; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
