@@ -10,6 +10,7 @@ try{
  const active=()=>page.evaluate(()=>document.activeElement.id);
  await page.goto(pathToFileURL(resolve('results/showcase/index.html')).href);
  await page.getByRole('heading',{name:'Independent evidence and reproducibility'}).waitFor();
+ assert.equal(await page.getByRole('link',{name:'Watch the demo video'}).getAttribute('href'),'https://youtu.be/T0jx_ISLHcM');
  const index=JSON.parse(await readFile('docs/verified-evaluations.json','utf8'));
  assert.ok(index.evaluations.length>=3);
  assert.equal(await page.getByRole('link',{name:'Original CI run and evidence'}).count(),index.evaluations.length);
