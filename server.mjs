@@ -8,10 +8,10 @@ async function explain(report){
   if(!model)return {status:'disabled',text:null};
   try{
     const evidence={scenario:report.scenario,mousePassed:report.before.mouse.pass,keyboardPassed:report.before.keyboard.pass,failedStep:report.before.failedStep,axe:report.before.staticAudit.violations,repair:report.repair,after:{mouse:report.after.mouse.pass,keyboard:report.after.keyboard.pass}};
-    const response=await fetch('http://127.0.0.1:11434/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model,stream:false,prompt:'You are an accessibility QA assistant. Explain the evidence below in at most 120 words. Distinguish observed results from hypotheses. Do not claim full WCAG compliance or invent evidence. Suggest next tests. Evidence: '+JSON.stringify(evidence),options:{temperature:0.2}}),signal:AbortSignal.timeout(60000)});
+    const response=await fetch('http://127.0.0.1:11434/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model,stream:false,prompt:'You are an accessibility QA assistant. Explain the evidence below in at most 120 words. Distinguish observed results from hypotheses. Do not claim full WCAG compliance or invent evidence. Suggest next tests. Evidence: '+JSON.stringify(evidence),...(/^qwen3(?::|$)/i.test(model)?{think:false}:{}),options:{temperature:0.2,num_ctx:4096,num_predict:256}}),signal:AbortSignal.timeout(60000)});
     if(!response.ok)throw new Error('Ollama HTTP '+response.status);
     const result=await response.json();
-    if(typeof result.response!=='string')throw new Error('Missing model response');
+    if(typeof result.response!=='string'||!result.response.trim())throw new Error('Missing model response');
     return {status:'generated',model,text:result.response};
   }catch(e){return {status:'unavailable',text:null,error:e.message};}
 }
