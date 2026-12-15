@@ -12,7 +12,9 @@
     "benchmark:adaptive": "node adaptive-benchmark.mjs",
     "benchmark:custom": "node custom-benchmark.mjs",
     "build:demo": "node build-demo.mjs",
-    "benchmark:upstream": "node upstream-benchmark.mjs"
+    "benchmark:upstream": "node upstream-benchmark.mjs",
+    "audit:suite": "node suite-audit.mjs",
+    "benchmark:real": "node real-application-benchmark.mjs"
   },
   "engines": {
     "node": ">=20"
