@@ -20,7 +20,7 @@ try{
  const contract=JSON.parse(await page.locator('#json').textContent());
  assert.equal(contract.steps.length,3);
  assert.ok(contract.steps.every(s=>Object.hasOwn(s.expect,'before')));
- await page.getByRole('link',{name:'Evidence viewer'}).click();
+ await page.getByRole('navigation',{name:'Workspace'}).getByRole('link',{name:'Evidence viewer'}).click();
  await page.getByRole('heading',{name:'Inspect a real journey report.'}).waitFor();
  await page.getByRole('link',{name:'Showcase'}).click();
  await page.getByRole('link',{name:'Try a keyboard barrier yourself'}).click();
