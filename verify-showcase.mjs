@@ -2,6 +2,7 @@ import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
+import {readFile} from 'node:fs/promises';
 const browser=await chromium.launch({headless:true});
 try{
  const page=await browser.newPage();
@@ -9,7 +10,10 @@ try{
  const active=()=>page.evaluate(()=>document.activeElement.id);
  await page.goto(pathToFileURL(resolve('results/showcase/index.html')).href);
  await page.getByRole('heading',{name:'Independent evidence and reproducibility'}).waitFor();
- assert.equal(await page.getByRole('link',{name:'Original CI run and evidence'}).count(),3);
+ const index=JSON.parse(await readFile('docs/verified-evaluations.json','utf8'));
+ assert.ok(index.evaluations.length>=3);
+ assert.equal(await page.getByRole('link',{name:'Original CI run and evidence'}).count(),index.evaluations.length);
+ for(const e of index.evaluations){await page.getByRole('heading',{name:e.title,exact:true}).waitFor();assert.ok(await page.locator('a[href="'+e.run+'"]').count());}
  await page.getByRole('link',{name:'Try a keyboard barrier yourself'}).click();
  await page.getByRole('button',{name:'Reset and focus name'}).click();
  assert.equal(await active(),'name');
