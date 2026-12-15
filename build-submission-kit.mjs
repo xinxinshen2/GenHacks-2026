@@ -11,7 +11,7 @@ const baseline=JSON.parse(await readFile('results/benchmark.json','utf8'));
 const custom=JSON.parse(await readFile('results/custom-summary.json','utf8'));
 const quality=JSON.parse(await readFile('results/showcase-quality.json','utf8'));
 const build=JSON.parse(await readFile('results/showcase/build.json','utf8'));
-if(baseline.differential.fn!==0||baseline.differential.fp!==0||custom.rows.some(r=>r.expectedBarrier!==r.observedBarrier||r.expectedProbe!==r.observedProbe))throw Error('Measured fixture or custom benchmark mismatch');
+if(baseline.differential.fn!==0||baseline.differential.fp!==0||!Array.isArray(custom.rows)||custom.rows.length!==custom.caseCount||custom.rows.length<6||custom.rows.some(r=>typeof r.expectedBarrier!=='boolean'||typeof r.observedBarrier!=='boolean'||typeof r.expectedProbe!=='string'||typeof r.observedProbe!=='string'||r.expectedBarrier!==r.observedBarrier||r.expectedProbe!==r.observedProbe||r.regression===true))throw Error('Measured fixture or custom benchmark mismatch');
 if(quality.rows.length!==9||quality.rows.some(r=>r.horizontalOverflow||r.pageErrors.length||r.violations.some(v=>['serious','critical'].includes(v.impact))))throw Error('Showcase quality gate not satisfied');
 if(process.env.GITHUB_SHA&&build.revision!==revision)throw Error('Showcase revision mismatch');
 execFileSync('git',['archive','--format=zip','--prefix=EqualFlow/','-o',join(destination,'source.zip'),revision]);
@@ -23,6 +23,9 @@ const copies=[
  ['results/equalflow-judge-demo.html','offline-evidence.html'],
  ['docs/submission-draft.md','submission-draft.md'],
  ['docs/demo-storyboard.md','demo-storyboard.md'],
+ ['docs/model-selection.md','model-selection.md'],
+ ['docs/competitive-validation.md','competitive-validation.md'],
+ ['docs/final-submission-checklist.md','final-submission-checklist.md'],
  ['docs/verified-evaluations.json','historical-evidence-index.json']
 ];
 for(const [from,to] of copies)await copyFile(from,join(destination,to));
@@ -43,7 +46,7 @@ const notes=[
  '',
  'Public showcase: https://xinxinshen2.github.io/GenHacks-2026/',
  'Captioned video review draft (109 seconds, silent, separate historical recording): https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49305208193/artifacts/16761067543',
- 'The final video still requires human review and upload to the competition-approved video platform.',
+ 'Published video reported by entrant: https://youtu.be/T0jx_ISLHcM ; verify signed-out playback and embedding before submission.',
  'Verify official rules, eligibility and AI disclosure before final submission.',
  '',
  'SHA256 checksums and byte counts for every packaged file are in manifest.json.'
