@@ -1,0 +1,82 @@
+name: Local model scale comparison
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/model-scale.yml'
+permissions:
+  contents: read
+concurrency:
+  group: model-scale-comparison
+  cancel-in-progress: true
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - model: qwen2.5:1.5b
+            slug: qwen25-15b
+          - model: qwen3:4b
+            slug: qwen3-4b
+          - model: qwen3:8b
+            slug: qwen3-8b
+    env:
+      OLLAMA_MODEL: ${{ matrix.model }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts
+      - run: npx playwright install --with-deps chromium
+      - name: Obtain pinned upstream application
+        run: |
+          git clone https://github.com/percy/example-todomvc.git third-party/todomvc
+          git -C third-party/todomvc checkout --detach 4a2344b2207a72c680e5c559c72617498fb5b75b
+          cd third-party/todomvc
+          npm ci --ignore-scripts --omit=dev
+      - name: Start bounded local model
+        run: |
+          mkdir -p results
+          { lscpu; free -b; df -B1; } > results/runner-resources.txt
+          docker run -d --name equalflow-ollama -e OLLAMA_NUM_PARALLEL=1 -e OLLAMA_MAX_LOADED_MODELS=1 -p 127.0.0.1:11434:11434 ollama/ollama:latest
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:11434/api/tags; then break; fi
+            sleep 2
+          done
+          docker exec equalflow-ollama ollama pull "$OLLAMA_MODEL"
+          docker image inspect ollama/ollama:latest --format '{{json .RepoDigests}}' > results/ollama-image-digest.json
+          curl -fsS http://127.0.0.1:11434/api/tags > results/model-tags.json
+          curl -fsS -H 'Content-Type: application/json' -d "$(node -p 'JSON.stringify({model:process.env.OLLAMA_MODEL})')" http://127.0.0.1:11434/api/show > results/model-details.json
+      - name: Run both evaluations and sample container memory
+        shell: bash
+        run: |
+          set +e
+          (
+            while true; do
+              printf '%s ' "$(date -u +%FT%TZ)"
+              docker stats equalflow-ollama --no-stream --format '{{json .}}'
+              sleep 3
+            done
+          ) > results/container-resource-samples.log 2>&1 &
+          sampler=$!
+          trap 'kill "$sampler" 2>/dev/null || true' EXIT
+          node semantic-selection-benchmark.mjs
+          semantic_status=$?
+          node upstream-ai-benchmark.mjs
+          upstream_status=$?
+          curl -fsS http://127.0.0.1:11434/api/ps > results/model-loaded.json
+          printf '{"semanticExit":%s,"upstreamExit":%s}\n' "$semantic_status" "$upstream_status" > results/experiment-status.json
+          if [ "$semantic_status" -ne 0 ] || [ "$upstream_status" -ne 0 ]; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: model-scale-${{ matrix.slug }}
+          path: results/
