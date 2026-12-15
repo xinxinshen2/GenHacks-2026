@@ -123,3 +123,37 @@ test('wrong AI target is blocked before action or replay and cannot trigger repa
   }
  }finally{await new Promise(r=>server.close(r));}
 });
+
+
+test('frozen model selector is revalidated across independent replay sessions',{timeout:60000},async()=>{
+ for(const mutation of ['swap','missing']){
+  let visits=0,wrongActions=0;
+  const server=createServer((req,res)=>{
+   if(req.url==='/wrong'){wrongActions++;res.end('recorded');return;}
+   if(req.url!=='/'){res.writeHead(404);res.end();return;}
+   const initial=++visits===1;
+   const targetId=initial?'candidate':'moved';
+   const decoyId=initial||mutation==='missing'?'other':'candidate';
+   res.setHeader('Content-Type','text/html; charset=utf-8');
+   res.end('<!doctype html><html lang="en"><head><title>Changing control identity</title></head><body><main><h1>Replay identity</h1><button id="'+targetId+'" data-test="trusted">Save one</button><button id="'+decoyId+'" data-test="decoy">Save all</button><p id="status">Pending</p></main><script>document.querySelector("[data-test=trusted]").onclick=()=>document.getElementById("status").textContent="Saved";document.querySelector("[data-test=decoy]").onclick=()=>{fetch("/wrong");document.getElementById("status").textContent="Saved"}</script></body></html>');
+  }).listen(0,'127.0.0.1');await once(server,'listening');
+  try{
+   const url='http://127.0.0.1:'+server.address().port;
+   const steps=[{label:'Save one',selector:'[data-test=trusted]',kind:'activate',expect:{type:'text',selector:'#status',before:'Pending',equals:'Saved'}}];
+   const fetcher=async(_url,options)=>{
+    const candidates=JSON.parse(JSON.parse(options.body).prompt.split('Observed controls: ')[1]);
+    return {ok:true,json:async()=>({response:JSON.stringify({index:candidates.find(c=>c.label==='Save one').index})})};
+   };
+   const r=await investigateJourney({url,steps,planning:'adaptive',probeRepair:true},{model:'test-double',fetcher});
+   assert.equal(r.before.mouse.pass,true);
+   assert.equal(r.before.mouse.selections[0].matchesReference,true);
+   assert.equal(r.before.keyboard.steps[0].targetIdentity.valid,false);
+   assert.equal(r.before.keyboard.steps[0].targetIdentity.phase,'replay');
+   assert.equal(r.before.keyboard.trace.length,0);
+   assert.equal(r.before.outcome,'inconclusive-planning-target');
+   assert.equal(r.before.barrier,false);
+   assert.equal(r.repairProbe.status,'invalid-plan');
+   assert.equal(wrongActions,0);
+  }finally{await new Promise(r=>server.close(r));}
+ }
+});
