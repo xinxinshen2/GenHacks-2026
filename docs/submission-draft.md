@@ -8,7 +8,7 @@ EqualFlow — Accessibility Evidence Lab
 
 ## Tagline
 
-Every journey matters. Test the same task with a mouse and a keyboard, diagnose the barrier, and verify a repair using real browser evidence.
+Every journey matters. Detect a blocked task, diagnose the exact step, verify a repair and reject ineffective fixes using real browser evidence.
 
 ## Inspiration
 
@@ -18,7 +18,7 @@ A page can look correct and pass an automated rule check while a keyboard user s
 
 EqualFlow uses independent Chromium browser contexts to execute equivalent mouse and keyboard journeys. Developer-authored assertions determine whether a task succeeds. Optional local AI selects controls from live page observations; selected actions are then frozen for a fair comparison. Reference target identity is checked independently. The adaptive implementation checks target identity before executing an action and rechecks the reference in each independent replay, blocking mismatched or unknown identities, rather than accepting coincidental success or repairing the wrong control. The controlled fixture lab instead explicitly falls back to the reference contract when a model chooses a different target, with the rejected model choices preserved. The tool identifies the first failed step, records focus traces and screenshots, and can evaluate a constrained repair candidate without modifying a deployed application. A separate local CLI supports custom authorized development sites and comparison builds.
 
-The visual Journey Studio creates, reopens and exports editable regression contracts, including double-click mouse gestures. A batch CI gate runs ordered task contracts, reports confirmed keyboard failures separately from inconclusive or application errors, and exports JUnit plus raw per-case evidence. Its evidence viewer produces a Markdown developer handoff with failed actions, observed states, focus traces and repair status. The public site also includes a browser-only contract editor and local JSON evidence viewer; these do not execute remote audits or upload files. The public judge showcase displays recorded CI evidence and a separate manual interactive teaching example; it does not host automated browser testing.
+The custom engine follows focus through open shadow roots, resolves omitted activation keys on the original path, and treats exhausted navigation to potentially focusable targets as inconclusive. Repair replays reject an already-satisfied failed-step result instead of certifying a stale state. The visual Journey Studio creates, reopens and exports editable regression contracts, including double-click mouse gestures. A batch CI gate runs ordered task contracts, reports confirmed keyboard failures separately from inconclusive or application errors, and exports JUnit plus raw per-case evidence. Its evidence viewer produces a Markdown developer handoff with failed actions, observed states, focus traces and repair status, and exports browser-verified fixture source snippet differences for manual review. Runtime probes and arbitrary third-party source changes are not presented as automatically verified source patches. The public site also includes a browser-only contract editor and local JSON evidence viewer; these do not execute remote audits or upload files. The public judge showcase displays recorded CI evidence and a separate manual interactive teaching example; it does not host automated browser testing.
 
 ## How we built it
 
@@ -28,6 +28,7 @@ The visual Journey Studio creates, reopens and exports editable regression contr
 - Ollama for optional semantic control selection. Qwen3 8B is the recommended high-accuracy candidate from a measured three-model comparison; smaller models remain optional.
 - Browser-based task builder, JSON evidence export and viewer.
 - GitHub Actions and Docker for reproducibility and packaging.
+- Shoelace 2.20.1 (third-party test component) and esbuild 0.25.12 (component test bundling), not product runtime dependencies.
 
 ## Measured results
 
@@ -45,9 +46,7 @@ The following numbers describe specific experiments, not population-level accura
 | Matched-state upstream mutation study | 3/3 deliberately injected keyboard barriers detected, zero new axe rule IDs, two verified focus repairs | [Mutation study](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49507345224) |
 | Authored AI challenge suite | Qwen3 8B: initial 3/5 flows, 4/6 exact targets; revised repeat 5/5 flows, 6/6 exact targets, zero fallback and one verified repair. This is a development regression suite, not blind evaluation. | [Initial run](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49511577125), [Repeat](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49512770381) |
 | Contextual lightweight model | Qwen2.5 1.5B: 2/2 strict upstream journeys, 7/7 targets, zero fallback; separate semantic test 14/24 | [Upstream run](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49511087338), [semantic run](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49510957571) |
-
 | Full 8B regression with reference guards | 23/24 semantic targets; 2/2 strict upstream journeys with 7/7 exact targets; 4/5 challenge flows. One wrong challenge choice was blocked before action, with empty mouse/keyboard traces and no repair. | [Original run](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49515466020) |
-
 | Existing upstream rename barriers | Percy ES6 and Cypress React TodoMVC: original mouse success and keyboard failure in 2/2 existing editing flows; developer-provided comparison restored both paths in 2/2; completion controls passed before and after; matched-state axe rule IDs unchanged. Automatic repair unsupported in both. | [Real application study](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49519356373) |
 
 Do not add these sets together as an independent accuracy sample. The fixtures are authored, some scenarios share structures, and the unmodified external evaluation uses only one application. The mutation study deliberately injects faults; the separate rename study reproduces existing double-click-only behavior in two independently maintained implementations of one demonstration app, not production deployments or newly discovered defects. The model comparison is small and does not establish general AI accuracy.
