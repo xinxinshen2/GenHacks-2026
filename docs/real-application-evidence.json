@@ -1,0 +1,858 @@
+{
+  "schemaVersion": 1,
+  "provenance": {
+    "run": "https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49519356373",
+    "artifact": "https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49519356373/artifacts/16868531925",
+    "revision": "3d29e1b48fd0d0ad7694d2cdc90aeb1b8676278f",
+    "source": "Original measured workflow JSON summary, with provenance wrapper"
+  },
+  "summary": {
+    "caseCount": 2,
+    "verified": 2,
+    "rows": [
+      {
+        "app": "percy-es6",
+        "source": "https://github.com/percy/example-todomvc",
+        "revision": "4a2344b2207a72c680e5c559c72617498fb5b75b",
+        "indexSha256": "8abcb565e24e7fdbe75feb21f986e9b7550173c04122727e4e07e7ec9c4d5f70",
+        "sourceFile": "dist/bundle.js",
+        "sourceSha256": "da0c2047d16173b16769d9b84aea5797116ec57e64f6aef87904f531b5085415",
+        "originalTrackedFilesUnchanged": true,
+        "originalControl": "both-pass",
+        "comparisonControl": "both-pass",
+        "originalRename": "keyboard-barrier",
+        "mousePass": true,
+        "keyboardPass": false,
+        "failedStep": "Open the task editor",
+        "failedReason": "Target not reached within 40 forward Tab presses",
+        "comparisonRename": "both-pass",
+        "comparisonVerified": true,
+        "automaticProbe": "unsupported",
+        "originalCheckpoint": {
+          "target": {
+            "tag": "LABEL",
+            "role": null,
+            "tabIndex": -1,
+            "html": "<label>Prepare project report</label>"
+          },
+          "violations": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "targets": [
+                [
+                  "h1"
+                ],
+                [
+                  ".selected"
+                ],
+                [
+                  "a[href$=\"#/active\"]"
+                ],
+                [
+                  "a[href$=\"#/completed\"]"
+                ],
+                [
+                  "p:nth-child(1)"
+                ],
+                [
+                  "p:nth-child(2)"
+                ],
+                [
+                  "a[href$=\"lukeed05\"]"
+                ],
+                [
+                  "p:nth-child(3)"
+                ],
+                [
+                  "a[href$=\"xorgy\"]"
+                ],
+                [
+                  "p:nth-child(4)"
+                ],
+                [
+                  "a[href$=\"todomvc.com\"]"
+                ]
+              ]
+            },
+            {
+              "id": "label",
+              "impact": "critical",
+              "targets": [
+                [
+                  ".toggle"
+                ]
+              ]
+            }
+          ],
+          "targetReached": false,
+          "focus": [
+            {
+              "tag": "INPUT",
+              "id": "",
+              "className": "new-todo",
+              "label": "",
+              "target": false
+            },
+            {
+              "tag": "INPUT",
+              "id": "toggle-all",
+              "className": "toggle-all",
+              "label": "",
+              "target": false
+            },
+            {
+              "tag": "INPUT",
+              "id": "",
+              "className": "toggle",
+              "label": "",
+              "target": false
+            },
+            {
+              "tag": "A",
+              "id": "",
+              "className": "selected",
+              "label": "All",
+              "target": false
+            },
+            {
+              "tag": "A",
+              "id": "",
+              "className": "",
+              "label": "Active",
+              "target": false
+            },
+            {
+              "tag": "A",
+              "id": "",
+              "className": "",
+              "label": "Completed",
+              "target": false
+            },
+            {
+              "tag": "A",
+              "id": "",
+              "className": "",
+              "label": "Luke Edwards",
+              "target": false
+            },
+            {
+              "tag": "A",
+              "id": "",
+              "className": "",
+              "label": "Aaron Muir Hamilton",
+              "target": false
+            },
+            {
+              "tag": "A",
+              "id": "",
+              "className": "",
+              "label": "TodoMVC",
+              "target": false
+            },
+            {
+              "tag": "BODY",
+              "id": "",
+              "className": "",
+              "label": "todos\n\t\t\t\t\n\t\t\t\n\t\t\t\n\t\t\t\t\n\t\t\t\tMark all as complete\n\t\t\t\t\n\n\t\n\t\t\n\t\tPrepare project report\n\t\t\n\t\n\n\t\t\t\t\n\t\t\t\t",
+              "target": false
+            },
+            {
+              "tag": "INPUT",
+              "id": "",
+              "className": "new-todo",
+              "label": "",
+              "target": false
+            },
+            {
+              "tag": "INPUT",
+              "id": "toggle-all",
+              "className": "toggle-all",
+              "label": "",
+              "target": false
+            },
+            {
+              "tag": "INPUT",
+              "id": "",
+              "className": "toggle",
+              "label": "",
+              "target": false
+            },
+            {
+              "tag": "A",
+              "id": "",
+              "className": "selected",
+              "label": "All",
+              "target": false
+            },
+            {
+              "tag": "A",
+              "id": "",
+              "className": "",
+              "label": "Active",
+              "target": false
+            },
+            {
+              "tag": "A",
+              "id": "",
+              "className": "",
+              "label": "Completed",
+              "target": false
+            },
+            {
+              "tag": "A",
+              "id": "",
+              "className": "",
+              "label": "Luke Edwards",
+              "target": false
+            },
+            {
+              "tag": "A",
+              "id": "",
+              "className": "",
+              "label": "Aaron Muir Hamilton",
+              "target": false
+            },
+            {
+              "tag": "A",
+              "id": "",
+              "className": "",
+              "label": "TodoMVC",
+              "target": false
+            },
+            {
+              "tag": "BODY",
+              "id": "",
+              "className": "",
+              "label": "todos\n\t\t\t\t\n\t\t\t\n\t\t\t\n\t\t\t\t\n\t\t\t\tMark all as complete\n\t\t\t\t\n\n\t\n\t\t\n\t\tPrepare project report\n\t\t\n\t\n\n\t\t\t\t\n\t\t\t\t",
+              "target": false
+            },
+            {
+              "tag": "INPUT",
+              "id": "",
+              "className": "new-todo",
+              "label": "",
+              "target": false
+            },
+            {
+              "tag": "INPUT",
+              "id": "toggle-all",
+              "className": "toggle-all",
+              "label": "",
+              "target": false
+            },
+            {
+              "tag": "INPUT",
+              "id": "",
+              "className": "toggle",
+              "label": "",
+              "target": false
+            },
+            {
+              "tag": "A",
+              "id": "",
+              "className": "selected",
+              "label": "All",
+              "target": false
+            },
+            {
+              "tag": "A",
+              "id": "",
+              "className": "",
+              "label": "Active",
+              "target": false
+            },
+            {
+              "tag": "A",
+              "id": "",
+              "className": "",
+              "label": "Completed",
+              "target": false
+            },
+            {
+              "tag": "A",
+              "id": "",
+              "className": "",
+              "label": "Luke Edwards",
+              "target": false
+            },
+            {
+              "tag": "A",
+              "id": "",
+              "className": "",
+              "label": "Aaron Muir Hamilton",
+              "target": false
+            },
+            {
+              "tag": "A",
+              "id": "",
+              "className": "",
+              "label": "TodoMVC",
+              "target": false
+            },
+            {
+              "tag": "BODY",
+              "id": "",
+              "className": "",
+              "label": "todos\n\t\t\t\t\n\t\t\t\n\t\t\t\n\t\t\t\t\n\t\t\t\tMark all as complete\n\t\t\t\t\n\n\t\n\t\t\n\t\tPrepare project report\n\t\t\n\t\n\n\t\t\t\t\n\t\t\t\t",
+              "target": false
+            },
+            {
+              "tag": "INPUT",
+              "id": "",
+              "className": "new-todo",
+              "label": "",
+              "target": false
+            },
+            {
+              "tag": "INPUT",
+              "id": "toggle-all",
+              "className": "toggle-all",
+              "label": "",
+              "target": false
+            },
+            {
+              "tag": "INPUT",
+              "id": "",
+              "className": "toggle",
+              "label": "",
+              "target": false
+            },
+            {
+              "tag": "A",
+              "id": "",
+              "className": "selected",
+              "label": "All",
+              "target": false
+            },
+            {
+              "tag": "A",
+              "id": "",
+              "className": "",
+              "label": "Active",
+              "target": false
+            },
+            {
+              "tag": "A",
+              "id": "",
+              "className": "",
+              "label": "Completed",
+              "target": false
+            },
+            {
+              "tag": "A",
+              "id": "",
+              "className": "",
+              "label": "Luke Edwards",
+              "target": false
+            },
+            {
+              "tag": "A",
+              "id": "",
+              "className": "",
+              "label": "Aaron Muir Hamilton",
+              "target": false
+            },
+            {
+              "tag": "A",
+              "id": "",
+              "className": "",
+              "label": "TodoMVC",
+              "target": false
+            },
+            {
+              "tag": "BODY",
+              "id": "",
+              "className": "",
+              "label": "todos\n\t\t\t\t\n\t\t\t\n\t\t\t\n\t\t\t\t\n\t\t\t\tMark all as complete\n\t\t\t\t\n\n\t\n\t\t\n\t\tPrepare project report\n\t\t\n\t\n\n\t\t\t\t\n\t\t\t\t",
+              "target": false
+            },
+            {
+              "tag": "INPUT",
+              "id": "",
+              "className": "new-todo",
+              "label": "",
+              "target": false
+            }
+          ]
+        },
+        "comparisonCheckpoint": {
+          "target": {
+            "tag": "LABEL",
+            "role": "button",
+            "tabIndex": 0,
+            "html": "<label data-equalflow-edit=\"1\" tabindex=\"0\" role=\"button\" aria-label=\"Edit task: Prepare project report\">Prepare project report</label>"
+          },
+          "violations": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "targets": [
+                [
+                  "h1"
+                ],
+                [
+                  ".selected"
+                ],
+                [
+                  "a[href$=\"#/active\"]"
+                ],
+                [
+                  "a[href$=\"#/completed\"]"
+                ],
+                [
+                  "p:nth-child(1)"
+                ],
+                [
+                  "p:nth-child(2)"
+                ],
+                [
+                  "a[href$=\"lukeed05\"]"
+                ],
+                [
+                  "p:nth-child(3)"
+                ],
+                [
+                  "a[href$=\"xorgy\"]"
+                ],
+                [
+                  "p:nth-child(4)"
+                ],
+                [
+                  "a[href$=\"todomvc.com\"]"
+                ]
+              ]
+            },
+            {
+              "id": "label",
+              "impact": "critical",
+              "targets": [
+                [
+                  ".toggle"
+                ]
+              ]
+            }
+          ],
+          "targetReached": true,
+          "focus": [
+            {
+              "tag": "INPUT",
+              "id": "",
+              "className": "new-todo",
+              "label": "",
+              "target": false
+            },
+            {
+              "tag": "INPUT",
+              "id": "toggle-all",
+              "className": "toggle-all",
+              "label": "",
+              "target": false
+            },
+            {
+              "tag": "INPUT",
+              "id": "",
+              "className": "toggle",
+              "label": "",
+              "target": false
+            },
+            {
+              "tag": "LABEL",
+              "id": "",
+              "className": "",
+              "label": "Edit task: Prepare project report",
+              "target": true
+            }
+          ]
+        },
+        "pass": true
+      },
+      {
+        "app": "cypress-react",
+        "source": "https://github.com/cypress-io/cypress-example-todomvc",
+        "revision": "40006623c2d5ed80bddafa6f16e50d6922936e27",
+        "indexSha256": "97edf22160bc6e41c968d4a5fb7bd10ce5b438315e9ccb7aa472bcbcf94e047b",
+        "sourceFile": "js/todoItem.tsx",
+        "sourceSha256": "371912addfac6285c7755dc8c2ea5e53d917e15fd38317e0f2bc44d4347c123c",
+        "originalTrackedFilesUnchanged": true,
+        "originalControl": "both-pass",
+        "comparisonControl": "both-pass",
+        "originalRename": "keyboard-barrier",
+        "mousePass": true,
+        "keyboardPass": false,
+        "failedStep": "Open the task editor",
+        "failedReason": "Target not reached within 40 forward Tab presses",
+        "comparisonRename": "both-pass",
+        "comparisonVerified": true,
+        "automaticProbe": "unsupported",
+        "originalCheckpoint": {
+          "target": {
+            "tag": "LABEL",
+            "role": null,
+            "tabIndex": -1,
+            "html": "<label>Prepare project report</label>"
+          },
+          "violations": [
+            {
+              "id": "label",
+              "impact": "critical",
+              "targets": [
+                [
+                  ".toggle"
+                ]
+              ]
+            }
+          ],
+          "targetReached": false,
+          "focus": [
+            {
+              "tag": "INPUT",
+              "id": "",
+              "className": "new-todo",
+              "label": "",
+              "target": false
+            },
+            {
+              "tag": "INPUT",
+              "id": "toggle-all",
+              "className": "toggle-all",
+              "label": "",
+              "target": false
+            },
+            {
+              "tag": "INPUT",
+              "id": "",
+              "className": "toggle",
+              "label": "",
+              "target": false
+            },
+            {
+              "tag": "A",
+              "id": "",
+              "className": "selected",
+              "label": "All",
+              "target": false
+            },
+            {
+              "tag": "A",
+              "id": "",
+              "className": "",
+              "label": "Active",
+              "target": false
+            },
+            {
+              "tag": "A",
+              "id": "",
+              "className": "",
+              "label": "Completed",
+              "target": false
+            },
+            {
+              "tag": "A",
+              "id": "",
+              "className": "",
+              "label": "Remo H. Jansen",
+              "target": false
+            },
+            {
+              "tag": "A",
+              "id": "",
+              "className": "",
+              "label": "TodoMVC",
+              "target": false
+            },
+            {
+              "tag": "BODY",
+              "id": "",
+              "className": "",
+              "label": "todosMark all as completePrepare project report1 item leftAll Active Completed\n\t\t\n\t\t\tDouble-click to",
+              "target": false
+            },
+            {
+              "tag": "INPUT",
+              "id": "",
+              "className": "new-todo",
+              "label": "",
+              "target": false
+            },
+            {
+              "tag": "INPUT",
+              "id": "toggle-all",
+              "className": "toggle-all",
+              "label": "",
+              "target": false
+            },
+            {
+              "tag": "INPUT",
+              "id": "",
+              "className": "toggle",
+              "label": "",
+              "target": false
+            },
+            {
+              "tag": "A",
+              "id": "",
+              "className": "selected",
+              "label": "All",
+              "target": false
+            },
+            {
+              "tag": "A",
+              "id": "",
+              "className": "",
+              "label": "Active",
+              "target": false
+            },
+            {
+              "tag": "A",
+              "id": "",
+              "className": "",
+              "label": "Completed",
+              "target": false
+            },
+            {
+              "tag": "A",
+              "id": "",
+              "className": "",
+              "label": "Remo H. Jansen",
+              "target": false
+            },
+            {
+              "tag": "A",
+              "id": "",
+              "className": "",
+              "label": "TodoMVC",
+              "target": false
+            },
+            {
+              "tag": "BODY",
+              "id": "",
+              "className": "",
+              "label": "todosMark all as completePrepare project report1 item leftAll Active Completed\n\t\t\n\t\t\tDouble-click to",
+              "target": false
+            },
+            {
+              "tag": "INPUT",
+              "id": "",
+              "className": "new-todo",
+              "label": "",
+              "target": false
+            },
+            {
+              "tag": "INPUT",
+              "id": "toggle-all",
+              "className": "toggle-all",
+              "label": "",
+              "target": false
+            },
+            {
+              "tag": "INPUT",
+              "id": "",
+              "className": "toggle",
+              "label": "",
+              "target": false
+            },
+            {
+              "tag": "A",
+              "id": "",
+              "className": "selected",
+              "label": "All",
+              "target": false
+            },
+            {
+              "tag": "A",
+              "id": "",
+              "className": "",
+              "label": "Active",
+              "target": false
+            },
+            {
+              "tag": "A",
+              "id": "",
+              "className": "",
+              "label": "Completed",
+              "target": false
+            },
+            {
+              "tag": "A",
+              "id": "",
+              "className": "",
+              "label": "Remo H. Jansen",
+              "target": false
+            },
+            {
+              "tag": "A",
+              "id": "",
+              "className": "",
+              "label": "TodoMVC",
+              "target": false
+            },
+            {
+              "tag": "BODY",
+              "id": "",
+              "className": "",
+              "label": "todosMark all as completePrepare project report1 item leftAll Active Completed\n\t\t\n\t\t\tDouble-click to",
+              "target": false
+            },
+            {
+              "tag": "INPUT",
+              "id": "",
+              "className": "new-todo",
+              "label": "",
+              "target": false
+            },
+            {
+              "tag": "INPUT",
+              "id": "toggle-all",
+              "className": "toggle-all",
+              "label": "",
+              "target": false
+            },
+            {
+              "tag": "INPUT",
+              "id": "",
+              "className": "toggle",
+              "label": "",
+              "target": false
+            },
+            {
+              "tag": "A",
+              "id": "",
+              "className": "selected",
+              "label": "All",
+              "target": false
+            },
+            {
+              "tag": "A",
+              "id": "",
+              "className": "",
+              "label": "Active",
+              "target": false
+            },
+            {
+              "tag": "A",
+              "id": "",
+              "className": "",
+              "label": "Completed",
+              "target": false
+            },
+            {
+              "tag": "A",
+              "id": "",
+              "className": "",
+              "label": "Remo H. Jansen",
+              "target": false
+            },
+            {
+              "tag": "A",
+              "id": "",
+              "className": "",
+              "label": "TodoMVC",
+              "target": false
+            },
+            {
+              "tag": "BODY",
+              "id": "",
+              "className": "",
+              "label": "todosMark all as completePrepare project report1 item leftAll Active Completed\n\t\t\n\t\t\tDouble-click to",
+              "target": false
+            },
+            {
+              "tag": "INPUT",
+              "id": "",
+              "className": "new-todo",
+              "label": "",
+              "target": false
+            },
+            {
+              "tag": "INPUT",
+              "id": "toggle-all",
+              "className": "toggle-all",
+              "label": "",
+              "target": false
+            },
+            {
+              "tag": "INPUT",
+              "id": "",
+              "className": "toggle",
+              "label": "",
+              "target": false
+            },
+            {
+              "tag": "A",
+              "id": "",
+              "className": "selected",
+              "label": "All",
+              "target": false
+            },
+            {
+              "tag": "A",
+              "id": "",
+              "className": "",
+              "label": "Active",
+              "target": false
+            }
+          ]
+        },
+        "comparisonCheckpoint": {
+          "target": {
+            "tag": "LABEL",
+            "role": "button",
+            "tabIndex": 0,
+            "html": "<label data-equalflow-edit=\"1\" tabindex=\"0\" role=\"button\" aria-label=\"Edit task: Prepare project report\">Prepare project report</label>"
+          },
+          "violations": [
+            {
+              "id": "label",
+              "impact": "critical",
+              "targets": [
+                [
+                  ".toggle"
+                ]
+              ]
+            }
+          ],
+          "targetReached": true,
+          "focus": [
+            {
+              "tag": "INPUT",
+              "id": "",
+              "className": "new-todo",
+              "label": "",
+              "target": false
+            },
+            {
+              "tag": "INPUT",
+              "id": "toggle-all",
+              "className": "toggle-all",
+              "label": "",
+              "target": false
+            },
+            {
+              "tag": "INPUT",
+              "id": "",
+              "className": "toggle",
+              "label": "",
+              "target": false
+            },
+            {
+              "tag": "LABEL",
+              "id": "",
+              "className": "",
+              "label": "Edit task: Prepare project report",
+              "target": true
+            }
+          ]
+        },
+        "pass": true
+      }
+    ],
+    "limitations": [
+      "Two independently maintained implementations of TodoMVC, a demonstration task-management application, not two independent domains or a production deployment.",
+      "Original tracked source is pinned and unmodified; the existing double-click editing behavior is a known class of limitation, not claimed as a novel discovery.",
+      "The keyboard contract uses forward Tab and Enter, with a 40-press bound. Source inspection corroborates the double-click-only entry; alternate assistive technologies or every possible key sequence were not tested.",
+      "The developer-provided local comparison overlay adds a keyboard entry and visible focus indication; the original application is not altered. This is not a production-ready or automatic source fix.",
+      "Axe runs at the equivalent state after creating one item, before edit activation. All rule IDs and targets are retained. This comparison does not establish superiority to all accessibility tools or complete WCAG conformance."
+    ]
+  }
+}
