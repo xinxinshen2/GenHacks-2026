@@ -1,0 +1,38 @@
+name: Cross-domain application evaluation
+on:
+  workflow_dispatch:
+  push:
+    branches: [cross-domain-validation]
+    paths:
+      - '.github/workflows/cross-domain.yml'
+      - 'cross-domain-benchmark.mjs'
+permissions:
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts
+      - run: npx playwright install --with-deps chromium
+      - name: Obtain fixed upstream source revisions
+        run: |
+          mkdir -p third-party
+          git clone https://github.com/iSev7n/ecommerce-template.git third-party/commerce
+          git -C third-party/commerce checkout --detach 13eb3481883ddd5e9356b1b01af6fa99b81a7d9e
+          git clone https://github.com/Mauricegitech/Calendar-with-events.git third-party/calendar
+          git -C third-party/calendar checkout --detach acc79700f0f9fd09fdfee9f325b76b660c042004
+          git clone https://github.com/waterrmalann/kards.git third-party/kanban
+          git -C third-party/kanban checkout --detach 790b31b83b1de6a60d266ade7927e55f65006ee4
+      - run: node cross-domain-benchmark.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cross-domain-measured-evidence
+          path: results/
