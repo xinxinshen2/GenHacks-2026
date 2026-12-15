@@ -49,8 +49,8 @@ const notes=[
  'The complete live testing application is in source.zip. See its README for installation.',
  '',
  'Public showcase: https://xinxinshen2.github.io/GenHacks-2026/',
- 'Captioned video review draft (109 seconds, silent, separate historical recording): https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49305208193/artifacts/16761067543',
- 'Published video reported by entrant: https://youtu.be/T0jx_ISLHcM ; verify signed-out playback and embedding before submission.',
+ 'Captioned video review draft (140 seconds, silent, includes measured upstream case studies): https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49521051612/artifacts/16868894158',
+ 'Published video reported by entrant: https://youtu.be/YcwBGM8wLw4 ; verify signed-out playback and embedding before submission.',
  'Verify official rules, eligibility and AI disclosure before final submission.',
  '',
  'SHA256 checksums and byte counts for every packaged file are in manifest.json.'
