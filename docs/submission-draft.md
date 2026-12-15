@@ -46,6 +46,8 @@ The following numbers describe specific experiments, not population-level accura
 | Authored AI challenge suite | Qwen3 8B: initial 3/5 flows, 4/6 exact targets; revised repeat 5/5 flows, 6/6 exact targets, zero fallback and one verified repair. This is a development regression suite, not blind evaluation. | [Initial run](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49511577125), [Repeat](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49512770381) |
 | Contextual lightweight model | Qwen2.5 1.5B: 2/2 strict upstream journeys, 7/7 targets, zero fallback; separate semantic test 14/24 | [Upstream run](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49511087338), [semantic run](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49510957571) |
 
+| Full 8B regression with reference guards | 23/24 semantic targets; 2/2 strict upstream journeys with 7/7 exact targets; 4/5 challenge flows. One wrong challenge choice was blocked before action, with empty mouse/keyboard traces and no repair. | [Original run](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49515466020) |
+
 Do not add these sets together as an independent accuracy sample. The fixtures are authored, some scenarios share structures, and the unmodified external evaluation uses only one application. The mutation study deliberately injects faults rather than discovering naturally occurring defects. The model comparison is small and does not establish general AI accuracy.
 
 ## Challenges
@@ -58,7 +60,7 @@ Do not add these sets together as an independent accuracy sample. The fixtures a
 
 ## What we are proud of
 
-The tool produces executable evidence instead of an unverified AI verdict. It preserves failed and unsupported repair outcomes and provides a no-paid-API deterministic path. Both the reference test and optional model-assisted path are reproducible from the source repository and CI artifacts.
+The tool produces executable evidence instead of an unverified AI verdict. In the full model regression, a genuine wrong AI choice was blocked before execution; the raw trace confirms no click or keyboard action occurred. It preserves failed and unsupported repair outcomes and provides a no-paid-API deterministic path. Both the reference test and optional model-assisted path are reproducible from the source repository and CI artifacts.
 
 ## What we learned
 
