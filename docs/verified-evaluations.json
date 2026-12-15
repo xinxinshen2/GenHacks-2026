@@ -10,6 +10,13 @@
       "run": "https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49236136742"
     },
     {
+      "title": "Local AI model comparison — Qwen3 8B",
+      "model": "qwen3:8b",
+      "result": "On the same 24 semantic selection cases: Qwen2.5 1.5B 18/24, Qwen3 4B 12/24, Qwen3 8B 24/24. Qwen3 8B also completed 2/2 strict TodoMVC journeys with 7/7 exact reference targets and zero fallback. Other models completed 0/2 strict journeys.",
+      "scope": "Single CPU run of 12 authored intents in two control orders and two related journeys on one independently authored application. No general accuracy or model-size-only causal claim. Qwen3 thinking disabled; all models and failures are reported.",
+      "run": "https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49509686185"
+    },
+    {
       "title": "Unmodified upstream TodoMVC",
       "revision": "4a2344b2207a72c680e5c559c72617498fb5b75b",
       "source": "https://github.com/percy/example-todomvc",
