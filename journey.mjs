@@ -195,7 +195,7 @@ export async function investigateJourney(raw,{model=process.env.OLLAMA_MODEL,fet
   const replay={...journey,steps:before.frozenSteps,repairStep:before.barrier?before.failedStep.index:null};
   const after=journey.afterUrl&&before.planningTargetValid!==false?await compare(browser,journey.afterUrl,replay):null;
   const candidate=journey.probeRepair?chooseRepair(before):null;
-  let repairProbe={status:journey.probeRepair?(before.planningTargetValid===false?'invalid-plan':before.barrier?'unsupported':before.outcome.startsWith('inconclusive')?'inconclusive':'not-needed'):'disabled',candidate:null,comparison:null,verified:null,regression:null};
+  let repairProbe={status:journey.probeRepair?(before.planningTargetValid===false?'invalid-plan':before.barrier?'unsupported':before.outcome==='inconclusive-tab-limit'?'inconclusive':'not-needed'):'disabled',candidate:null,comparison:null,verified:null,regression:null};
   if(candidate){
    const comparison=await compare(browser,journey.url,replay,null,candidate);
    const verified=comparison.outcome==='both-pass';
