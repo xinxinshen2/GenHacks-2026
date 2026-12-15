@@ -1,10 +1,13 @@
 import {chromium} from 'playwright';
 import axe from 'axe-core';
-import {mkdir,writeFile} from 'node:fs/promises';
+import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 const browser=await chromium.launch({headless:true});
 const rows=[];
+const captured=JSON.parse(await readFile('results/custom-evidence.json','utf8'));
+const report=captured.find(r=>r.report?.before?.barrier)?.report;
+if(!report)throw Error('Measured failing report required for viewer quality checks');
 try{
  for(const width of [375,768,1440]){
   const page=await browser.newPage({viewport:{width,height:900}});
@@ -14,6 +17,12 @@ try{
     await page.goto(pathToFileURL(resolve('results/showcase',file)).href);
     if(file==='interaction.html')await page.getByRole('button',{name:'Corrected: native control'}).click();
     if(file==='evidence.html'){await page.locator('#embedded-panel').waitFor({state:'visible'});await page.locator('#embedded-select').selectOption('4');}
+    if(file==='studio.html')await page.getByRole('button',{name:'Preview contract'}).click();
+    if(file==='report.html'){
+     await page.locator('#file').setInputFiles({name:'actual-evidence.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(report))});
+     await page.getByRole('status').filter({hasText:'Report loaded locally'}).waitFor();
+     await page.getByText('Preview issue text',{exact:true}).click();
+    }
     await page.evaluate(axe.source);
     const audit=await page.evaluate(async()=>{const a=await window.axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});return a.violations.map(v=>({id:v.id,impact:v.impact,targets:v.nodes.map(n=>n.target)}));});
     const dimensions=await page.evaluate(()=>({viewport:document.documentElement.clientWidth,content:document.documentElement.scrollWidth}));
