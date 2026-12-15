@@ -29,6 +29,20 @@
       "result": "Docker image built and HTTP smoke test passed, including a real browser detection and verified repair.",
       "scope": "Local container service; not a publicly hosted browser-testing service.",
       "run": "https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49298363134"
+    },
+    {
+      "title": "Lightweight AI after contextual control discovery",
+      "model": "qwen2.5:1.5b",
+      "result": "2/2 strict unmodified TodoMVC journeys, 7/7 exact targets, zero fallback. Separate revised semantic run scored 14/24 (run 49510957571).",
+      "scope": "Same two upstream journeys used in earlier development; not an independent generalization result.",
+      "run": "https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49511087338"
+    },
+    {
+      "title": "Qwen3 8B new challenge suite",
+      "model": "qwen3:8b",
+      "result": "3/5 authored flows passed all criteria; 4/6 exact targets. Correctly detected and verified a custom control repair. Two flows failed due to incorrect selected targets, including one instruction-like page label. Both were classified inconclusive, not accessibility failures.",
+      "scope": "Newly authored after model comparison, not a blind external corpus. This historical version invalidated claims after selection; later code blocks invalid selections before executing them. No claim of injection immunity.",
+      "run": "https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49511577125"
     }
   ]
 }
