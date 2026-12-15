@@ -97,7 +97,13 @@ async function run(browser,url,journey,mode,planner=null,candidate=null){
    if(planner){
     let choice;
     try{choice=await chooseTarget(page,original,planner)}catch(e){choice={selector:original.selector,source:'contract-fallback',note:e.message};}
-    selections.push({label:original.label,...choice});
+    // Measure reference identity independently after selection; never include it in the model prompt.
+    let matchesReference=null;
+    try{
+     const ref=page.locator(original.selector),selected=page.locator(choice.selector);
+     if(await ref.count()===1&&await selected.count()===1){const handle=await ref.elementHandle();try{matchesReference=await selected.evaluate((e,reference)=>e===reference,handle);}finally{await handle.dispose();}}
+    }catch{} // unsupported reference/changed DOM remains unknown, not success
+    selections.push({label:original.label,...choice,matchesReference});
     step={...original,selector:choice.selector};
    }
    resolvedSteps.push(step);
