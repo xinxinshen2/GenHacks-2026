@@ -1,6 +1,6 @@
 # EqualFlow — GenHacks submission draft
 
-Status: draft; the public showcase was deployed successfully. The final video still requires review and upload. Review current official competition rules before submitting.
+Status: draft; the public showcase was deployed successfully. The entrant reports that the demo video has been published on YouTube; signed-out playback and embedding still require confirmation. Review current official competition rules before submitting.
 
 ## Project name
 
@@ -67,7 +67,7 @@ Evaluate more independently authored applications and assistive technologies; im
 
 - Source: https://github.com/xinxinshen2/GenHacks-2026
 - Public judge showcase: https://xinxinshen2.github.io/GenHacks-2026/ ([successful deployment](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49301939037)).
-- Demonstration video: [109-second captioned MP4 review draft](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49305208193/artifacts/16761067543) generated successfully. Review, narration as appropriate and public video upload remain pending.
+- Demonstration video: https://youtu.be/T0jx_ISLHcM (uploaded and published according to the entrant; signed-out playback and embedding still require confirmation).
 - Live browser test service: local-only until a separate safe hosting configuration is verified.
 - Confirm competition eligibility, track, submission deadline, AI disclosure requirements and third-party license obligations using current official rules.
 - Disclose ChatGPT-assisted development and distinguish optional model outputs from execution evidence.
