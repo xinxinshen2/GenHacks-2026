@@ -16,7 +16,7 @@ A page can look correct and pass an automated rule check while a keyboard user s
 
 ## What it does
 
-EqualFlow uses independent Chromium browser contexts to execute equivalent mouse and keyboard journeys. Developer-authored assertions determine whether a task succeeds. Optional local AI selects controls from live page observations; selected actions are then frozen for a fair comparison. The tool identifies the first failed step, records focus traces and screenshots, and can evaluate a constrained repair candidate without modifying a deployed application. A separate local CLI supports custom authorized development sites and comparison builds.
+EqualFlow uses independent Chromium browser contexts to execute equivalent mouse and keyboard journeys. Developer-authored assertions determine whether a task succeeds. Optional local AI selects controls from live page observations; selected actions are then frozen for a fair comparison. Reference target identity is checked independently; mismatches or unknown targets invalidate the accessibility conclusion and suppress repair claims. The tool identifies the first failed step, records focus traces and screenshots, and can evaluate a constrained repair candidate without modifying a deployed application. A separate local CLI supports custom authorized development sites and comparison builds.
 
 The visual Journey Studio builds an editable task contract. The evidence viewer opens exported JSON locally. The public judge showcase displays recorded CI evidence and a separate manual interactive teaching example; it does not host automated browser testing.
 
@@ -25,7 +25,7 @@ The visual Journey Studio builds an editable task contract. The evidence viewer 
 - JavaScript / Node.js and Express.
 - Playwright Chromium for real browser execution.
 - axe-core for complementary rule-based accessibility checks.
-- Ollama with Qwen2.5 1.5B for optional semantic control selection.
+- Ollama for optional semantic control selection. Qwen3 8B is the recommended high-accuracy candidate from a measured three-model comparison; smaller models remain optional.
 - Browser-based task builder, JSON evidence export and viewer.
 - GitHub Actions and Docker for reproducibility and packaging.
 
@@ -41,7 +41,11 @@ The following numbers describe specific experiments, not population-level accura
 | Six authored custom-app cases | 4/4 barriers detected, 0 false positives, 2 verified probes, 1 rejected probe, 1 unsupported repair | [Custom benchmark](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49238712092) |
 | Unmodified upstream TodoMVC example | 5/5 task sequences passed with both input methods; one initial-page axe rule violation per journey | [Upstream evaluation](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49306062508) |
 
-Do not add these sets together as an independent accuracy sample. The fixtures are authored, some scenarios share structures, and the external evaluation contains only five task sequences from one application.
+| Three-model semantic comparison | Qwen2.5 1.5B: 18/24; Qwen3 4B: 12/24; Qwen3 8B: 24/24, no fallback | [Model scale comparison](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49509686185) |
+| Strict AI upstream journeys | Qwen3 8B: 2/2 completed, 7/7 exact reference target matches; 1.5B and 4B: 0/2 | [Same model comparison](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49509686185) |
+| Matched-state upstream mutation study | 3/3 deliberately injected keyboard barriers detected, zero new axe rule IDs, two verified focus repairs | [Mutation study](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49507345224) |
+
+Do not add these sets together as an independent accuracy sample. The fixtures are authored, some scenarios share structures, and the unmodified external evaluation uses only one application. The mutation study deliberately injects faults rather than discovering naturally occurring defects. The model comparison is small and does not establish general AI accuracy.
 
 ## Challenges
 
