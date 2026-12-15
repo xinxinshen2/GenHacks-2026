@@ -48,6 +48,16 @@ test('journey studio exports a valid editable contract in a real browser',{timeo
   const downloaded=await issueDownload;
   assert.equal(downloaded.suggestedFilename(),'equalflow-issue.md');
   assert.equal(await readFile(await downloaded.path(),'utf8'),draft);
+  const fixtureResponse=await fetch(base+'/api/investigate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scenario:'unfocusable'})});
+  assert.equal(fixtureResponse.status,200);
+  const fixtureReport=await fixtureResponse.json();
+  assert.equal(fixtureReport.schemaVersion,3);
+  await page.locator('#file').setInputFiles({name:'fixture-report.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixtureReport))});
+  await page.getByRole('heading',{name:'Fixture investigation — unfocusable'}).waitFor();
+  await page.getByRole('heading',{name:'Fixture repair evidence'}).waitFor();
+  assert.equal(await page.getByText('Browser-verified source transformation: yes',{exact:true}).count(),1);
+  await page.getByText('Preview issue text',{exact:true}).click();
+  assert.match(await page.locator('#issue-draft').inputValue(),/Repair strategy: Verified source patch/);
   await page.goto(base+'/studio.html');
   await page.getByRole('checkbox',{name:'Enable adaptive local AI target selection'}).check();
   await page.getByRole('button',{name:'Add action'}).click();
