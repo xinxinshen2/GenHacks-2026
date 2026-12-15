@@ -39,6 +39,7 @@ test('external local application: cross-page journey and comparison build', {tim
   assert.ok(observations[0].includes('Continue')&&!observations[0].includes('Confirm'));
   assert.ok(observations[1].includes('Confirm'));
   assert.equal(adaptive.planning.completedWithoutFallback,true);
+  assert.deepEqual(adaptive.before.mouse.selections.map(s=>s.matchesReference),[true,true]);
   assert.equal(adaptive.before.failedStep.label,'Confirm');
   assert.equal(adaptive.after.outcome,'both-pass');
   assert.equal(adaptive.repair.verified,true);
