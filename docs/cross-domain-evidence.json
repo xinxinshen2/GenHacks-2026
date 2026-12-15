@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "provenance": {
+    "revision": "8800a277f5141228b2d632ca8510786694812920",
+    "run": "https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49640320199",
+    "artifact": "https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49640320199/artifacts/16927068917"
+  },
+  "summary": {
+    "applications": 3,
+    "taskCount": 6,
+    "expectationsMet": 6,
+    "rows": [
+      {
+        "id": "commerce-add",
+        "application": "commerce",
+        "source": "https://github.com/iSev7n/ecommerce-template",
+        "revision": "13eb3481883ddd5e9356b1b01af6fa99b81a7d9e",
+        "sourceFile": "js/main.js",
+        "sourceSha256": "5e676c0390cbbe4a8343ea095c75733fa92d1ed4e08ee4ec3bcfbfb7d49df614",
+        "indexSha256": "971b98522907a623ab44b7438c83047c2220fb82326cc2756a948175bc4ec3a2",
+        "originalTrackedFilesUnchanged": true,
+        "expectedOutcome": "both-pass",
+        "originalOutcome": "both-pass",
+        "mousePass": true,
+        "keyboardPass": true,
+        "failedStep": null,
+        "reason": null,
+        "comparisonOutcome": null,
+        "repairVerified": null,
+        "automaticProbe": "disabled",
+        "initialAxeRuleIds": [],
+        "expectationMet": true
+      },
+      {
+        "id": "commerce-quantity",
+        "application": "commerce",
+        "source": "https://github.com/iSev7n/ecommerce-template",
+        "revision": "13eb3481883ddd5e9356b1b01af6fa99b81a7d9e",
+        "sourceFile": "js/main.js",
+        "sourceSha256": "5e676c0390cbbe4a8343ea095c75733fa92d1ed4e08ee4ec3bcfbfb7d49df614",
+        "indexSha256": "971b98522907a623ab44b7438c83047c2220fb82326cc2756a948175bc4ec3a2",
+        "originalTrackedFilesUnchanged": true,
+        "expectedOutcome": "both-pass",
+        "originalOutcome": "both-pass",
+        "mousePass": true,
+        "keyboardPass": true,
+        "failedStep": null,
+        "reason": null,
+        "comparisonOutcome": null,
+        "repairVerified": null,
+        "automaticProbe": "disabled",
+        "initialAxeRuleIds": [],
+        "expectationMet": true
+      },
+      {
+        "id": "calendar-open",
+        "application": "calendar",
+        "source": "https://github.com/Mauricegitech/Calendar-with-events",
+        "revision": "acc79700f0f9fd09fdfee9f325b76b660c042004",
+        "sourceFile": "script.js",
+        "sourceSha256": "bbe3b3c53b997bd5ac2b40bdc4e8c02ed0f53e8993aac26501e2cd1108f50cf3",
+        "indexSha256": "fbde57ed54d852e48529fd3a4c53b98bf420a2d07b470694d217af994e09d89a",
+        "originalTrackedFilesUnchanged": true,
+        "expectedOutcome": "both-pass",
+        "originalOutcome": "both-pass",
+        "mousePass": true,
+        "keyboardPass": true,
+        "failedStep": null,
+        "reason": null,
+        "comparisonOutcome": null,
+        "repairVerified": null,
+        "automaticProbe": "disabled",
+        "initialAxeRuleIds": [
+          "aria-required-children",
+          "color-contrast",
+          "label-content-name-mismatch"
+        ],
+        "expectationMet": true
+      },
+      {
+        "id": "calendar-create-event",
+        "application": "calendar",
+        "source": "https://github.com/Mauricegitech/Calendar-with-events",
+        "revision": "acc79700f0f9fd09fdfee9f325b76b660c042004",
+        "sourceFile": "script.js",
+        "sourceSha256": "bbe3b3c53b997bd5ac2b40bdc4e8c02ed0f53e8993aac26501e2cd1108f50cf3",
+        "indexSha256": "fbde57ed54d852e48529fd3a4c53b98bf420a2d07b470694d217af994e09d89a",
+        "originalTrackedFilesUnchanged": true,
+        "expectedOutcome": "both-pass",
+        "originalOutcome": "both-pass",
+        "mousePass": true,
+        "keyboardPass": true,
+        "failedStep": null,
+        "reason": null,
+        "comparisonOutcome": null,
+        "repairVerified": null,
+        "automaticProbe": "disabled",
+        "initialAxeRuleIds": [
+          "aria-required-children",
+          "color-contrast",
+          "label-content-name-mismatch"
+        ],
+        "expectationMet": true
+      },
+      {
+        "id": "kanban-create-card",
+        "application": "kanban",
+        "source": "https://github.com/waterrmalann/kards",
+        "revision": "790b31b83b1de6a60d266ade7927e55f65006ee4",
+        "sourceFile": "js/main.js",
+        "sourceSha256": "2e4b6b89d4021f8efae7162e4a7f4f6ebb3b6ebfd903e06fa1b9f653391dcb81",
+        "indexSha256": "b06f79c65840b87ec012792457bb893020d6b2c1cefb15aea1ed694c141a8507",
+        "originalTrackedFilesUnchanged": true,
+        "expectedOutcome": "both-pass",
+        "originalOutcome": "both-pass",
+        "mousePass": true,
+        "keyboardPass": true,
+        "failedStep": null,
+        "reason": null,
+        "comparisonOutcome": "both-pass",
+        "repairVerified": false,
+        "automaticProbe": "disabled",
+        "initialAxeRuleIds": [
+          "color-contrast"
+        ],
+        "expectationMet": true
+      },
+      {
+        "id": "kanban-rename-card",
+        "application": "kanban",
+        "source": "https://github.com/waterrmalann/kards",
+        "revision": "790b31b83b1de6a60d266ade7927e55f65006ee4",
+        "sourceFile": "js/main.js",
+        "sourceSha256": "2e4b6b89d4021f8efae7162e4a7f4f6ebb3b6ebfd903e06fa1b9f653391dcb81",
+        "indexSha256": "b06f79c65840b87ec012792457bb893020d6b2c1cefb15aea1ed694c141a8507",
+        "originalTrackedFilesUnchanged": true,
+        "expectedOutcome": "keyboard-barrier",
+        "originalOutcome": "keyboard-barrier",
+        "mousePass": true,
+        "keyboardPass": false,
+        "failedStep": "Open card rename field",
+        "reason": "Target not reached within 100 forward Tab presses",
+        "comparisonOutcome": "both-pass",
+        "repairVerified": true,
+        "automaticProbe": "unsupported",
+        "initialAxeRuleIds": [
+          "color-contrast"
+        ],
+        "expectationMet": true
+      }
+    ],
+    "limitations": [
+      "Three independent static demonstration applications, not production systems or a representative sample. Source revisions were fixed before execution. No defects injected into original applications.",
+      "Tasks and expected states are authored by EqualFlow; a mismatched expectation is retained rather than treated as a success.",
+      "Only declared forward-Tab route, activation and text input. Alternate navigation and assistive technologies not exhaustively tested. External network requests are blocked, including fonts and decorative CDN CSS.",
+      "Calendar uses the current local date in fresh browser storage; commerce uses a demo catalog and no payment.",
+      "Kanban comparison overlay is developer-authored and separately served; not a deployed or automatically generated source patch."
+    ]
+  }
+}
