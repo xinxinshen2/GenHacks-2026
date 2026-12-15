@@ -151,24 +151,27 @@ async function compare(browser,url,journey,planner=null,candidate=null){
  const frozenSteps=journey.steps.map((s,i)=>mouse.resolvedSteps[i]??s);
  const keyboard=await run(browser,url,{...journey,steps:frozenSteps},'keyboard',null,candidate);
  const invalidPrecondition=[mouse,keyboard].some(path=>path.steps.some(s=>s.precondition?.pass===false));
- const barrier=!invalidPrecondition&&mouse.pass&&!keyboard.pass;
- return {mouse,keyboard,frozenSteps,staticAudit:await audit(browser,url),barrier,outcome:invalidPrecondition?'inconclusive-precondition':mouse.pass?(keyboard.pass?'both-pass':'keyboard-barrier'):(keyboard.pass?'mouse-failure':'inconclusive-both-fail'),failedStep:keyboard.steps.find(s=>!s.pass)||null};
+ const invalidTarget=!!planner&&mouse.selections.some(s=>s.matchesReference!==true);
+ const rawOutcome=invalidPrecondition?'inconclusive-precondition':mouse.pass?(keyboard.pass?'both-pass':'keyboard-barrier'):(keyboard.pass?'mouse-failure':'inconclusive-both-fail');
+ const outcome=invalidTarget?'inconclusive-planning-target':rawOutcome;
+ const barrier=outcome==='keyboard-barrier';
+ return {mouse,keyboard,frozenSteps,staticAudit:await audit(browser,url),barrier,outcome,rawOutcome,planningTargetValid:planner?!invalidTarget:null,failedStep:keyboard.steps.find(s=>!s.pass)||null};
 }
 export async function investigateJourney(raw,{model=process.env.OLLAMA_MODEL,fetcher=fetch}={}){
  const journey=validateJourney(raw),browser=await chromium.launch({headless:true});
  try{
   const planner=journey.planning==='adaptive'?{model,fetcher}:null;
   const before=await compare(browser,journey.url,journey,planner);
-  const after=journey.afterUrl?await compare(browser,journey.afterUrl,{...journey,steps:before.frozenSteps}):null;
+  const after=journey.afterUrl&&before.planningTargetValid!==false?await compare(browser,journey.afterUrl,{...journey,steps:before.frozenSteps}):null;
   const candidate=journey.probeRepair?chooseRepair(before):null;
-  let repairProbe={status:journey.probeRepair?(before.barrier?'unsupported':'not-needed'):'disabled',candidate:null,comparison:null,verified:null,regression:null};
+  let repairProbe={status:journey.probeRepair?(before.planningTargetValid===false?'invalid-plan':before.barrier?'unsupported':'not-needed'):'disabled',candidate:null,comparison:null,verified:null,regression:null};
   if(candidate){
    const comparison=await compare(browser,journey.url,{...journey,steps:before.frozenSteps},null,candidate);
    const verified=comparison.mouse.pass&&comparison.keyboard.pass;
    repairProbe={status:verified?'verified':'rejected',candidate,comparison,verified,regression:before.mouse.pass&&!comparison.mouse.pass};
   }
   const modelSelections=before.mouse.selections.filter(s=>s.source==='ollama-selected').length;
-  const planning={mode:journey.planning,model:planner?model??null:null,modelSelections,fallbacks:before.mouse.selections.length-modelSelections,plannedSteps:before.mouse.selections.length,totalSteps:journey.steps.length,completedWithoutFallback:!!planner&&before.mouse.pass&&modelSelections===journey.steps.length};
-  return {schemaVersion:4,title:journey.title,url:journey.url,afterUrl:journey.afterUrl,generatedAt:new Date().toISOString(),planning,before,after,repairProbe,repair:{strategy:after?'Developer-provided comparison build':'Not attempted',verified:after?before.barrier&&after.mouse.pass&&after.keyboard.pass:null,regression:after?before.mouse.pass&&!after.mouse.pass:null},limitations:['Only authorized loopback test servers; cross-origin requests blocked','Use disposable test data; both journeys may modify application state','Keyboard exploration is bounded to forward Tab navigation and declared activation keys','Adaptive planning, when enabled, maps declared intents to observed controls; it cannot change assertions or discover arbitrary tasks. Keyboard and comparison builds replay the frozen selections','Runtime repair probes modify isolated browser DOM only; no source files or deployed applications are repaired. Axe audits the unmodified initial page even during a probe','Initial-page axe audit and task completion are not WCAG certification','Separate browser sessions do not reset shared server-side state']};
+  const planning={mode:journey.planning,model:planner?model??null:null,modelSelections,fallbacks:before.mouse.selections.length-modelSelections,plannedSteps:before.mouse.selections.length,totalSteps:journey.steps.length,completedWithoutFallback:!!planner&&before.mouse.pass&&modelSelections===journey.steps.length,referenceValidated:planner?before.planningTargetValid:null,strictCompletedWithoutFallback:!!planner&&before.planningTargetValid===true&&before.mouse.pass&&before.keyboard.pass&&modelSelections===journey.steps.length};
+  return {schemaVersion:4,title:journey.title,url:journey.url,afterUrl:journey.afterUrl,generatedAt:new Date().toISOString(),planning,before,after,repairProbe,repair:{strategy:after?'Developer-provided comparison build':'Not attempted',verified:after?before.barrier&&after.mouse.pass&&after.keyboard.pass:null,regression:after?before.mouse.pass&&!after.mouse.pass:null},limitations:['Only authorized loopback test servers; cross-origin requests blocked','Use disposable test data; both journeys may modify application state','Keyboard exploration is bounded to forward Tab navigation and declared activation keys','Adaptive planning, when enabled, maps declared intents to observed controls; it cannot change assertions or discover arbitrary tasks. Keyboard and comparison builds replay the frozen selections. A mismatched or unknown model-selected reference identity makes the result inconclusive and prevents repair and comparison-build verification; raw execution evidence is retained','Runtime repair probes modify isolated browser DOM only; no source files or deployed applications are repaired. Axe audits the unmodified initial page even during a probe','Initial-page axe audit and task completion are not WCAG certification','Separate browser sessions do not reset shared server-side state']};
  }finally{await browser.close()}
 }
