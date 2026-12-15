@@ -3,6 +3,12 @@
   "notes": "Historical measured runs; separate evaluation sets, not a pooled accuracy sample. Results link to original CI logs and artifacts.",
   "evaluations": [
     {
+      "title": "Cross-domain original application study",
+      "result": "6/6 predeclared outcomes across three pinned static demo applications: shopping cart add/quantity, calendar open/create, and Kanban create all pass both paths; Kanban rename has an existing keyboard barrier, and the developer comparison restores both paths.",
+      "scope": "Five positive controls and one naturally occurring barrier. No injected faults, production use, new-defect novelty or exhaustive keyboard support claim. The automatic probe is unsupported; the overlay is developer-authored.",
+      "run": "https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49640320199"
+    },
+    {
       "title": "Naturally occurring upstream rename barriers",
       "result": "Two pinned independently maintained TodoMVC implementations: original mouse rename succeeds, declared keyboard rename fails; comparison overlay restores both paths in 2/2 cases, with both completion control tasks passing before and after. Matched-state axe rule IDs unchanged. Automatic repair was unsupported in both; the comparison overlay was developer-authored.",
       "scope": "No injected faults in original code; two implementations of one demonstration application, not production deployments. Known double-click editing limitation, not a novel discovery. Bounded Tab/Enter route; no exhaustive keyboard or assistive technology claim.",
