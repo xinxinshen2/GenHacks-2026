@@ -29,6 +29,7 @@ function add(s={}){
  const val=field(grid,'input','Text to enter','value',s.value||'');
  const commit=field(grid,'select','After entering text','commitKey',s.commitKey||'none',['none','Enter']);
  const key=field(grid,'select','Keyboard activation key','key',s.key||'Enter',['Enter','Space']);
+ const mouse=field(grid,'select','Mouse activation gesture','mouseAction',s.mouseAction||'click',['click','double-click']);
  const expect=field(grid,'select','Expected state type','expectType',s.expect?.type||'text',['text','value','path','visible','checked']);
  const target=field(grid,'input','Expected state selector','expectSelector',s.expect?.selector||'');
  const equals=field(grid,'input','Expected state value','equals',String(s.expect?.equals??''));
@@ -36,7 +37,7 @@ function add(s={}){
  const before=field(grid,'input','Required initial state','before',String(s.expect?.before??''));
  function update(){
   val.wrap.hidden=kind.input.value!=='text';val.input.disabled=val.wrap.hidden;val.input.required=false;commit.wrap.hidden=kind.input.value!=='text';commit.input.disabled=commit.wrap.hidden;
-  key.wrap.hidden=kind.input.value!=='activate';key.input.disabled=key.wrap.hidden;
+  key.wrap.hidden=kind.input.value!=='activate';key.input.disabled=key.wrap.hidden;mouse.wrap.hidden=key.wrap.hidden;mouse.input.disabled=mouse.wrap.hidden;
   target.wrap.hidden=expect.input.value==='path';target.input.disabled=target.wrap.hidden;
   equals.input.required=false;before.wrap.hidden=guard.input.value!=='yes';before.input.disabled=before.wrap.hidden;before.input.required=false;
  }
@@ -65,7 +66,7 @@ function read(){
    if(expect.before===expect.equals)throw Error('Initial state and expected result must differ.');
   }
   const step={label:get('label'),selector:get('selector'),kind:get('kind'),expect};
-  if(step.kind==='text'){step.value=get('value');if(get('commitKey')==='Enter')step.commitKey='Enter';}else step.key=get('key');
+  if(step.kind==='text'){step.value=get('value');if(get('commitKey')==='Enter')step.commitKey='Enter';}else{step.key=get('key');if(get('mouseAction')==='double-click')step.mouseAction='double-click';}
   result.steps.push(step);
  }
  if(!result.steps.length)throw Error('Add at least one action.');
@@ -86,6 +87,7 @@ function loadContract(r){
   if(!s||!bounded(s.label,160)||!bounded(s.selector,500)||!['activate','text'].includes(s.kind))throw Error('Invalid imported action.');
   if(s.kind==='text'&&(!bounded(s.value,500,true)||(s.commitKey!==undefined&&s.commitKey!=='Enter')))throw Error('Invalid imported text action.');
   if(s.kind==='activate'&&s.key!==undefined&&!['Enter','Space'].includes(s.key))throw Error('Invalid imported activation key.');
+  if(s.kind==='activate'&&s.mouseAction!==undefined&&!['click','double-click'].includes(s.mouseAction))throw Error('Invalid imported mouse gesture.');
   const e=s.expect;
   if(!e||!['text','value','path','visible','checked'].includes(e.type)||(e.type!=='path'&&!bounded(e.selector,500)))throw Error('Invalid imported expectation.');
   const valid=v=>['visible','checked'].includes(e.type)?typeof v==='boolean':bounded(v,2000,true);
