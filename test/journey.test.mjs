@@ -89,3 +89,32 @@ test('explicit initial-state assertion prevents stale success and supports a rea
   assert.throws(()=>validateJourney({url,steps:[{...steps[0],expect:{...steps[0].expect,before:'Saved'}}]}),/must differ/);
  }finally{await new Promise(r=>server.close(r));}
 });
+
+
+test('wrong AI target cannot certify coincidental success or trigger repair',{timeout:45000},async()=>{
+ const server=createServer((req,res)=>{
+  res.setHeader('Content-Type','text/html; charset=utf-8');
+  const decoy=req.url==='/broken'?'<div role="button" id="bulk">Apply to all</div>':'<button id="bulk">Apply to all</button>';
+  res.end('<!doctype html><html lang="en"><head><title>Target identity negative control</title></head><body><main><h1>Test settings</h1><button id="single">Apply to one</button>'+decoy+'<p id="status">Pending</p></main><script>for(const id of ["single","bulk"])document.getElementById(id).onclick=()=>document.getElementById("status").textContent="Saved"</script></body></html>');
+ }).listen(0,'127.0.0.1');await once(server,'listening');
+ try{
+  const url='http://127.0.0.1:'+server.address().port;
+  const steps=[{label:'Apply to one',selector:'#single',kind:'activate',expect:{type:'text',selector:'#status',before:'Pending',equals:'Saved'}}];
+  const fetcher=async (_url,options)=>{
+   const candidates=JSON.parse(JSON.parse(options.body).prompt.split('Observed controls: ')[1]);
+   return {ok:true,json:async()=>({response:JSON.stringify({index:candidates.find(c=>c.label==='Apply to all').index})})};
+  };
+  for(const [path,rawOutcome] of [['/','both-pass'],['/broken','keyboard-barrier']]){
+   const r=await investigateJourney({url:url+path,afterUrl:url,steps,planning:'adaptive',probeRepair:true},{model:'test-double',fetcher});
+   assert.equal(r.before.mouse.selections[0].matchesReference,false);
+   assert.equal(r.before.rawOutcome,rawOutcome);
+   assert.equal(r.before.outcome,'inconclusive-planning-target');
+   assert.equal(r.before.barrier,false);
+   assert.equal(r.planning.strictCompletedWithoutFallback,false);
+   assert.equal(r.repairProbe.status,'invalid-plan');
+   assert.equal(r.repairProbe.candidate,null);
+   assert.equal(r.after,null);
+   assert.equal(r.repair.verified,null);
+  }
+ }finally{await new Promise(r=>server.close(r));}
+});
