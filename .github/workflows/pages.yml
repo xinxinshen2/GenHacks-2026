@@ -12,6 +12,7 @@ on:
       - 'verify-public.mjs'
       - 'verify-quality.mjs'
       - 'public/report.html'
+      - 'public/studio.html'
       - 'build-demo.mjs'
       - 'journey.mjs'
 permissions:
