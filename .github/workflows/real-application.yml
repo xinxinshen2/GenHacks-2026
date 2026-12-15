@@ -1,0 +1,50 @@
+name: Naturally occurring upstream task barriers
+on:
+  workflow_dispatch:
+  push:
+    branches: [champion-validation, main]
+    paths:
+      - '.github/workflows/real-application.yml'
+      - 'real-application-benchmark.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: real-application-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  evaluate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CYPRESS_INSTALL_BINARY: '0'
+      GIT_CONFIG_COUNT: '2'
+      GIT_CONFIG_KEY_0: url.https://github.com/.insteadOf
+      GIT_CONFIG_VALUE_0: ssh://git@github.com/
+      GIT_CONFIG_KEY_1: url.https://github.com/.insteadOf
+      GIT_CONFIG_VALUE_1: git@github.com:
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node verify-syntax.mjs
+      - run: npm install --ignore-scripts
+      - run: npx playwright install --with-deps chromium
+      - name: Obtain exact upstream sources and build locally
+        run: |
+          mkdir -p third-party
+          git clone https://github.com/percy/example-todomvc.git third-party/todomvc
+          git -C third-party/todomvc checkout --detach 4a2344b2207a72c680e5c559c72617498fb5b75b
+          (cd third-party/todomvc && npm ci --ignore-scripts --omit=dev)
+          git clone https://github.com/cypress-io/cypress-example-todomvc.git third-party/cypress-todomvc
+          git -C third-party/cypress-todomvc checkout --detach 40006623c2d5ed80bddafa6f16e50d6922936e27
+          (cd third-party/cypress-todomvc && npm ci --ignore-scripts && npm run build)
+      - name: Compare actual task paths and matched-state axe results
+        run: node real-application-benchmark.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: naturally-occurring-task-barrier-evidence
+          path: results/
