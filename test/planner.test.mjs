@@ -25,3 +25,25 @@ test('missing model does not pretend to be AI',async()=>{
  const plan=await planJourney(page,contract,'Submit',{useAI:true,model:''});
  assert.equal(plan.source,'contract');
 });
+
+
+test('wrong observed model targets are recorded but never executed in fixture lab',async()=>{
+ const plan=await planJourney(page,contract,'Submit',{useAI:true,model:'mock',fetcher:reply(['name','cancel'])});
+ assert.equal(plan.source,'contract-fallback');
+ assert.deepEqual(plan.selectedTargets,['name','cancel']);
+ assert.deepEqual(plan.referenceMatches,[true,false]);
+ assert.equal(plan.steps[1].id,'send');
+ assert.match(plan.note,/no model-selected action executed/);
+});
+test('recommended Qwen3 model uses bounded structured non-thinking inference',async()=>{
+ const fetcher=async(_url,options)=>{
+  const body=JSON.parse(options.body);
+  assert.equal(body.think,false);
+  assert.equal(body.options.num_ctx,4096);
+  assert.equal(body.format.type,'object');
+  return reply(['name','send'])();
+ };
+ const plan=await planJourney(page,contract,'Submit',{useAI:true,model:'qwen3:8b',fetcher});
+ assert.equal(plan.source,'ollama-validated');
+ assert.deepEqual(plan.referenceMatches,[true,true]);
+});
