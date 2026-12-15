@@ -6,8 +6,8 @@ import {pathToFileURL} from 'node:url';
 const browser=await chromium.launch({headless:true});
 const rows=[];
 const captured=JSON.parse(await readFile('results/custom-evidence.json','utf8'));
-const report=captured.find(r=>r.report?.before?.barrier)?.report;
-if(!report)throw Error('Measured failing report required for viewer quality checks');
+const capturedReport=captured.find(r=>r.report?.before?.barrier)?.report;
+if(!capturedReport)throw Error('Measured failing report required for viewer quality checks');
 try{
  for(const width of [375,768,1440]){
   const page=await browser.newPage({viewport:{width,height:900}});
@@ -19,7 +19,7 @@ try{
     if(file==='evidence.html'){await page.locator('#embedded-panel').waitFor({state:'visible'});await page.locator('#embedded-select').selectOption('4');}
     if(file==='studio.html')await page.getByRole('button',{name:'Preview contract'}).click();
     if(file==='report.html'){
-     await page.locator('#file').setInputFiles({name:'actual-evidence.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(report))});
+     await page.locator('#file').setInputFiles({name:'actual-evidence.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(capturedReport))});
      await page.getByRole('status').filter({hasText:'Report loaded locally'}).waitFor();
      await page.getByText('Preview issue text',{exact:true}).click();
     }
