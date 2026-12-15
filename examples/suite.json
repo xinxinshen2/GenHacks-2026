@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "cases": [
+    {
+      "id": "scholarship-clean",
+      "journey": {
+        "title": "Clean scholarship task",
+        "url": "http://127.0.0.1:3000/fixture/clean",
+        "steps": [
+          {
+            "label": "Enter applicant name",
+            "selector": "#name",
+            "kind": "text",
+            "value": "Demo Student",
+            "expect": {
+              "type": "value",
+              "selector": "#name",
+              "equals": "Demo Student",
+              "before": ""
+            }
+          },
+          {
+            "label": "Choose programme",
+            "selector": "#course",
+            "kind": "activate",
+            "expect": {
+              "type": "text",
+              "selector": "#selection",
+              "equals": "Software Engineering selected",
+              "before": "No programme selected"
+            }
+          },
+          {
+            "label": "Submit application",
+            "selector": "#submit",
+            "kind": "activate",
+            "expect": {
+              "type": "text",
+              "selector": "#result",
+              "equals": "Application submitted",
+              "before": ""
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "scholarship-fixed",
+      "gate": "comparison",
+      "journey": {
+        "title": "Scholarship application comparison",
+        "url": "http://127.0.0.1:3000/fixture/unfocusable",
+        "afterUrl": "http://127.0.0.1:3000/fixture/unfocusable?repaired=1",
+        "steps": [
+          {
+            "label": "Enter applicant name",
+            "selector": "#name",
+            "kind": "text",
+            "value": "Demo Student",
+            "expect": {
+              "type": "value",
+              "selector": "#name",
+              "equals": "Demo Student",
+              "before": ""
+            }
+          },
+          {
+            "label": "Choose programme",
+            "selector": "#course",
+            "kind": "activate",
+            "expect": {
+              "type": "text",
+              "selector": "#selection",
+              "equals": "Software Engineering selected",
+              "before": "No programme selected"
+            }
+          },
+          {
+            "label": "Submit application",
+            "selector": "#submit",
+            "kind": "activate",
+            "expect": {
+              "type": "text",
+              "selector": "#result",
+              "equals": "Application submitted",
+              "before": ""
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
