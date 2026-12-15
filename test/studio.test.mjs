@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {once} from 'node:events';
 import {chromium} from 'playwright';
 import {createApp} from '../server.mjs';
-import {validateJourney} from '../journey.mjs';
-test('journey studio exports a valid editable contract in a real browser',{timeout:45000},async()=>{
+import {validateJourney,investigateJourney} from '../journey.mjs';
+test('journey studio exports a valid editable contract in a real browser',{timeout:90000},async()=>{
  const server=createApp().listen(0,'127.0.0.1');await once(server,'listening');
  let browser;
  try{
@@ -16,6 +16,28 @@ test('journey studio exports a valid editable contract in a real browser',{timeo
   const raw=JSON.parse(await page.locator('#json').textContent());
   const validated=validateJourney(raw);
   assert.equal(validated.steps.length,3);
+  assert.ok(validated.steps.every(s=>Object.hasOwn(s.expect,'before')));
+  const base='http://127.0.0.1:'+server.address().port;
+  const original={...raw,url:base+'/fixture/unfocusable',afterUrl:base+'/fixture/unfocusable?repaired=1'};
+  await page.locator('#import').setInputFiles({name:'journey.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(original))});
+  await page.getByRole('status').filter({hasText:'Journey imported locally'}).waitFor();
+  await page.getByRole('button',{name:'Preview contract'}).click();
+  assert.deepEqual(validateJourney(JSON.parse(await page.locator('#json').textContent())),validateJourney(original));
+  await page.locator('#import').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({...original,url:'https://example.com'}))});
+  await page.getByRole('status').filter({hasText:'authorized loopback'}).waitFor();
+  await page.getByRole('button',{name:'Preview contract'}).click();
+  assert.deepEqual(validateJourney(JSON.parse(await page.locator('#json').textContent())),validateJourney(original));
+  const report=await investigateJourney(original);
+  assert.equal(report.before.outcome,'keyboard-barrier');
+  assert.equal(report.before.failedStep.label,'Select programme');
+  assert.equal(report.after.outcome,'both-pass');
+  assert.equal(report.repair.verified,true);
+  await page.goto(base+'/report.html');
+  await page.locator('#file').setInputFiles({name:'actual-report.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(report))});
+  await page.getByRole('status').filter({hasText:'Report loaded locally'}).waitFor();
+  assert.equal(await page.getByText('keyboard-barrier',{exact:true}).count(),1);
+  assert.equal(await page.getByText('both-pass',{exact:true}).count(),1);
+  await page.goto(base+'/studio.html');
   await page.getByRole('checkbox',{name:'Enable adaptive local AI target selection'}).check();
   await page.getByRole('button',{name:'Add action'}).click();
   assert.equal(await page.locator('#steps fieldset').count(),4);
