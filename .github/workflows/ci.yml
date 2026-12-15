@@ -16,6 +16,10 @@ jobs:
       - run: npm install --ignore-scripts
       - run: npx playwright install --with-deps chromium
       - run: npm test
+      - name: Verify real third-party open-shadow focus
+        run: |
+          npm install --no-save --ignore-scripts --package-lock=false @shoelace-style/shoelace@2.20.1 esbuild@0.25.12
+          node component-benchmark.mjs
       - name: Execute real CLI batch regression example
         shell: bash
         run: |
