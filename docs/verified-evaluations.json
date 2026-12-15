@@ -50,6 +50,13 @@
       "result": "Repeat of the same five challenge flows: 5/5 passed, 6/6 exact model-selected targets, zero fallback, one verified custom-control repair. Earlier 3/5 result is retained.",
       "scope": "Known development regression tasks; no independent generalization claim or guarantee of prompt-injection resistance. Full software regression tested wrong-target action blocking separately (run 49512770359).",
       "run": "https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49512770381"
+    },
+    {
+      "title": "Full 8B regression and verified wrong-action blocking",
+      "model": "qwen3:8b",
+      "result": "23/24 semantic selections; 2/2 strict upstream journeys with 7/7 exact target matches; 4/5 challenge flows, 5/6 exact targets. One wrong challenge choice was blocked before execution: empty mouse trace, keyboard replay skipped, empty keyboard trace, invalid-plan repair status.",
+      "scope": "Repeated development cases at revision f5b3e27c9dbd93b8efdee798bb00646c4eb5e498. The model can still be wrong; independent target validation prevents this observed mistake from becoming an action or a claimed defect. Raw artifact 16867266092.",
+      "run": "https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49515466020"
     }
   ]
 }
