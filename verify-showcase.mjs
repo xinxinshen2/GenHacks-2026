@@ -17,7 +17,9 @@ try{
  for(const e of index.evaluations){await page.getByRole('heading',{name:e.title,exact:true}).waitFor();assert.ok(await page.locator('a[href="'+e.run+'"]').count());}
  await page.getByRole('link',{name:'Inspect real upstream case studies'}).click();
  await page.getByRole('heading',{name:'One task. Two input methods. Different outcomes.'}).waitFor();
- assert.equal(await page.getByRole('table').count(),2);
+ assert.equal(await page.getByRole('table').count(),3);
+ await page.getByRole('heading',{name:'Cross-domain task study'}).waitFor();
+ assert.ok(await page.getByText(/6 \/ 6 predeclared outcomes matched/).count());
  assert.equal(await page.getByRole('link',{name:'Pinned unmodified source'}).count(),2);
  assert.equal(await page.getByText('2 / 2 verified comparison cases',{exact:true}).count(),1);
  await page.getByText('Actual sequential focus evidence',{exact:true}).first().click();
