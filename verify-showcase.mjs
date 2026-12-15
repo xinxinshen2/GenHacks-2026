@@ -15,6 +15,14 @@ try{
  assert.ok(index.evaluations.length>=3);
  assert.equal(await page.getByRole('link',{name:'Original CI run and evidence'}).count(),index.evaluations.length);
  for(const e of index.evaluations){await page.getByRole('heading',{name:e.title,exact:true}).waitFor();assert.ok(await page.locator('a[href="'+e.run+'"]').count());}
+ await page.getByRole('link',{name:'Build a test contract'}).click();
+ await page.getByRole('button',{name:'Preview contract'}).click();
+ const contract=JSON.parse(await page.locator('#json').textContent());
+ assert.equal(contract.steps.length,3);
+ assert.ok(contract.steps.every(s=>Object.hasOwn(s.expect,'before')));
+ await page.getByRole('link',{name:'Evidence viewer'}).click();
+ await page.getByRole('heading',{name:'Inspect a real journey report.'}).waitFor();
+ await page.getByRole('link',{name:'Showcase'}).click();
  await page.getByRole('link',{name:'Try a keyboard barrier yourself'}).click();
  await page.getByRole('button',{name:'Reset and focus name'}).click();
  assert.equal(await active(),'name');
