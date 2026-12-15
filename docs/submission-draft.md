@@ -16,7 +16,7 @@ A page can look correct and pass an automated rule check while a keyboard user s
 
 ## What it does
 
-EqualFlow uses independent Chromium browser contexts to execute equivalent mouse and keyboard journeys. Developer-authored assertions determine whether a task succeeds. Optional local AI selects controls from live page observations; selected actions are then frozen for a fair comparison. Reference target identity is checked independently; mismatches or unknown targets invalidate the accessibility conclusion and suppress repair claims. The tool identifies the first failed step, records focus traces and screenshots, and can evaluate a constrained repair candidate without modifying a deployed application. A separate local CLI supports custom authorized development sites and comparison builds.
+EqualFlow uses independent Chromium browser contexts to execute equivalent mouse and keyboard journeys. Developer-authored assertions determine whether a task succeeds. Optional local AI selects controls from live page observations; selected actions are then frozen for a fair comparison. Reference target identity is checked independently. The latest implementation blocks mismatched or unknown target identities before executing the action or replay, rather than accepting coincidental success or repairing the wrong control. The tool identifies the first failed step, records focus traces and screenshots, and can evaluate a constrained repair candidate without modifying a deployed application. A separate local CLI supports custom authorized development sites and comparison builds.
 
 The visual Journey Studio builds an editable task contract. The evidence viewer opens exported JSON locally. The public judge showcase displays recorded CI evidence and a separate manual interactive teaching example; it does not host automated browser testing.
 
@@ -44,6 +44,9 @@ The following numbers describe specific experiments, not population-level accura
 | Three-model semantic comparison | Qwen2.5 1.5B: 18/24; Qwen3 4B: 12/24; Qwen3 8B: 24/24, no fallback | [Model scale comparison](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49509686185) |
 | Strict AI upstream journeys | Qwen3 8B: 2/2 completed, 7/7 exact reference target matches; 1.5B and 4B: 0/2 | [Same model comparison](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49509686185) |
 | Matched-state upstream mutation study | 3/3 deliberately injected keyboard barriers detected, zero new axe rule IDs, two verified focus repairs | [Mutation study](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49507345224) |
+
+| Newly authored AI challenge suite | Qwen3 8B: 3/5 flows, 4/6 exact targets; one verified repair, two invalid selections including an instruction-like label | [Challenge run](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49511577125) |
+| Contextual lightweight model | Qwen2.5 1.5B: 2/2 strict upstream journeys, 7/7 targets, zero fallback; separate semantic test 14/24 | [Upstream run](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49511087338), [semantic run](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49510957571) |
 
 Do not add these sets together as an independent accuracy sample. The fixtures are authored, some scenarios share structures, and the unmodified external evaluation uses only one application. The mutation study deliberately injects faults rather than discovering naturally occurring defects. The model comparison is small and does not establish general AI accuracy.
 
@@ -78,4 +81,4 @@ Evaluate more independently authored applications and assistive technologies; im
 
 ## Limitations
 
-No claim of WCAG certification, universal website support, first-ever innovation, fully autonomous task discovery, or production-ready automatic source repair. Runtime probes only affect isolated browser sessions. Public showcase contains recorded synthetic evidence. The independent app evaluation is exploratory.
+No claim of prompt-injection immunity, universal model accuracy, WCAG certification, universal website support, first-ever innovation, fully autonomous task discovery, or production-ready automatic source repair. Runtime probes only affect isolated browser sessions. Public showcase contains recorded synthetic evidence. The independent app evaluation is exploratory.
