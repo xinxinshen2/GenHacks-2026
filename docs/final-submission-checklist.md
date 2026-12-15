@@ -9,7 +9,7 @@ Rules rechecked on 2026-12-15 against [official challenge](https://genhacks-open
 - Source: https://github.com/xinxinshen2/GenHacks-2026
 - Showcase: https://xinxinshen2.github.io/GenHacks-2026/
 - Entrant-reported YouTube video: https://youtu.be/T0jx_ISLHcM . Verify signed-out playback and embedding. The historical 109-second captioned recording is separate from later model evaluation.
-- Use the verified submission kit from a successful CI run and retain its manifest.
+- Use the verified submission kit from a successful CI run and retain its manifest. Check that the independent package verification step passes and the published build revision matches the chosen release.
 - Confirm the public showcase, code and video links work without special permissions.
 - Paste the reviewed English description from submission-draft.md and add the actual video URL. Add every real team member; do not invent contributors.
 - Submit on Devpost and verify the submission is shown as submitted before the deadline.
@@ -23,6 +23,6 @@ All four judging dimensions have equal weight (25% each).
 | Impact | Scholarship barrier teaching example; actual same-task mouse/keyboard comparison | No real-user usability study or deployment impact has been measured. |
 | Technical execution | Actual Chromium runs, independent assertions, source transformation and replay, adaptive model experiment, Docker smoke test, public showcase | Repairs are constrained; runtime probes are not deployed source fixes. |
 | Creativity | Task-level differential evidence plus verification of candidate repairs; explicit rejection of ineffective fixes | Do not claim invention of keyboard testing, AI testing, or universal novelty. |
-| Presentation | Public interactive teaching example, captured evidence and 109-second video draft | The public site does not run the automated testing backend; the entrant reports uploading the video; independent playback confirmation remains pending. |
+| Presentation | Public interactive teaching example, captured evidence and 109-second video draft | The public site includes an editable task-contract Studio and a local report viewer, but does not run the automated testing backend; the entrant reports uploading the video; independent playback confirmation remains pending. |
 
 The official requirements allow AI tools if disclosed. This checklist is not confirmation that the user has registered, uploaded a video, or submitted the entry.
