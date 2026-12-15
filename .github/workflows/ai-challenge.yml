@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/ai-challenge.yml'
+      - 'ai-challenge-benchmark.mjs'
 permissions:
   contents: read
 jobs:
