@@ -8,6 +8,6 @@ else{
   const report=await investigateJourney(JSON.parse(await readFile(input,'utf8')));
   await mkdir(dirname(output),{recursive:true});await writeFile(output,JSON.stringify(report,null,2));
   console.log(JSON.stringify({outcome:report.before.outcome,failedStep:report.before.failedStep?.label??null,repair:report.repair,report:output},null,2));
-  if(report.after?!report.after.keyboard.pass||!report.after.mouse.pass:!report.before.keyboard.pass||!report.before.mouse.pass)process.exitCode=1;
+  if(report.before.planningTargetValid===false||(report.after?report.after.outcome!=='both-pass':report.before.outcome!=='both-pass'))process.exitCode=1;
  }catch(e){console.error(e.message);process.exitCode=2;}
 }
