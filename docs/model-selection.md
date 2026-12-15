@@ -21,3 +21,7 @@ Every failed or unsupported experiment remains visible. Missing artifacts or ser
 Choose the smallest model that provides reliable task results. Prioritize strict upstream completion and semantic correctness; use latency and memory as practical tie-breakers. Do not hard-code these benchmark answers or tune on a purported held-out test. Before claiming improved generalization, evaluate newly authored tasks and independent applications separately.
 
 These experiments use only project-related workloads and standard CPU runners; no paid model API is required. Larger models are optional. The deterministic engine remains usable without an LLM.
+
+## Measured comparison result
+
+[Original model scale run](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49509686185): Qwen2.5 1.5B 18/24, Qwen3 4B 12/24, Qwen3 8B 24/24; strict upstream completion 0/2, 0/2, 2/2 respectively. All three completed the semantic suite without fallback. Total semantic benchmark wall time was 48.375, 82.664 and 142.563 seconds on separate CPU runners. Qwen3 8B correctly selected 7/7 targets across the two related upstream journeys without fallback. These results reflect one run and the same small authored evaluation set; they are not universal accuracy. Recommended optional high-accuracy model: `qwen3:8b`. Use the deterministic path if model resources are unavailable. A separate newly authored challenge suite is in `ai-challenge-benchmark.mjs`; report its results separately, including failures.
