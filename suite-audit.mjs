@@ -36,13 +36,14 @@ export async function runSuite(raw,output,{investigate=investigateJourney}={}){
  const cases=validateSuite(raw),dir=resolve(output);
  await mkdir(dir,{recursive:true});
  if((await readdir(dir)).length)throw Error('Suite output directory must be empty; choose a new directory to avoid stale evidence');
+ await mkdir(join(dir,'reports'));
  const rows=[],start=performance.now();
  for(const c of cases){
   const t=performance.now();
   let result,reportPath=null;
   try{
    const report=await investigate(c.journey);
-   reportPath=c.id+'.json';
+   reportPath='reports/'+c.id+'.json';
    await writeFile(join(dir,reportPath),JSON.stringify(report,null,2),{flag:'wx'});
    result=classifyGate(report,c.gate);
   }catch(e){result={status:'error',outcome:'execution-error',reason:String(e?.message??e)};reportPath=null;}
