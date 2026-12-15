@@ -33,7 +33,7 @@ function issueText(r){
  }
  if(before.planningTargetValid===false)lines.push('','**Inconclusive planning result:** a target was invalid or unknown; do not file this as a confirmed accessibility defect.');
  lines.push('','## Reproduce','Run the exported task contract on the authorized test environment. Use separate disposable sessions for mouse and keyboard.');
- for(const [i,s] of before.mouse.steps.entries())lines.push((i+1)+'. '+clean(s.label)+' — '+clean(s.kind)+' — '+clean(s.target));
+ for(const [i,s] of before.mouse.steps.entries())lines.push((i+1)+'. '+clean(s.label)+' — '+clean(s.kind)+(s.mouseAction==='double-click'?' (mouse double-click)':'')+' — '+clean(s.target));
  const trace=Array.isArray(before.keyboard.trace)?before.keyboard.trace:[];
  lines.push('','## Recorded keyboard actions',...trace.slice(0,80).map(t=>'- '+clean(t.action)+(t.focus?.id?' — focus: '+clean(t.focus.id):t.focus?.tag?' — focus: '+clean(t.focus.tag):'')));
  if(!trace.length)lines.push('- No keyboard actions recorded.');
