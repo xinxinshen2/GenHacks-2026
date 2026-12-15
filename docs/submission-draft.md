@@ -18,7 +18,7 @@ A page can look correct and pass an automated rule check while a keyboard user s
 
 EqualFlow uses independent Chromium browser contexts to execute equivalent mouse and keyboard journeys. Developer-authored assertions determine whether a task succeeds. Optional local AI selects controls from live page observations; selected actions are then frozen for a fair comparison. Reference target identity is checked independently. The adaptive implementation checks target identity before executing an action and rechecks the reference in each independent replay, blocking mismatched or unknown identities, rather than accepting coincidental success or repairing the wrong control. The controlled fixture lab instead explicitly falls back to the reference contract when a model chooses a different target, with the rejected model choices preserved. The tool identifies the first failed step, records focus traces and screenshots, and can evaluate a constrained repair candidate without modifying a deployed application. A separate local CLI supports custom authorized development sites and comparison builds.
 
-The visual Journey Studio creates, reopens and exports editable regression contracts. Its evidence viewer produces a Markdown developer handoff with failed actions, observed states, focus traces and repair status. The public site also includes a browser-only contract editor and local JSON evidence viewer; these do not execute remote audits or upload files. The public judge showcase displays recorded CI evidence and a separate manual interactive teaching example; it does not host automated browser testing.
+The visual Journey Studio creates, reopens and exports editable regression contracts, including double-click mouse gestures. A batch CI gate runs ordered task contracts, reports confirmed keyboard failures separately from inconclusive or application errors, and exports JUnit plus raw per-case evidence. Its evidence viewer produces a Markdown developer handoff with failed actions, observed states, focus traces and repair status. The public site also includes a browser-only contract editor and local JSON evidence viewer; these do not execute remote audits or upload files. The public judge showcase displays recorded CI evidence and a separate manual interactive teaching example; it does not host automated browser testing.
 
 ## How we built it
 
@@ -48,7 +48,9 @@ The following numbers describe specific experiments, not population-level accura
 
 | Full 8B regression with reference guards | 23/24 semantic targets; 2/2 strict upstream journeys with 7/7 exact targets; 4/5 challenge flows. One wrong challenge choice was blocked before action, with empty mouse/keyboard traces and no repair. | [Original run](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49515466020) |
 
-Do not add these sets together as an independent accuracy sample. The fixtures are authored, some scenarios share structures, and the unmodified external evaluation uses only one application. The mutation study deliberately injects faults rather than discovering naturally occurring defects. The model comparison is small and does not establish general AI accuracy.
+| Existing upstream rename barriers | Percy ES6 and Cypress React TodoMVC: original mouse success and keyboard failure in 2/2 existing editing flows; developer-provided comparison restored both paths in 2/2; completion controls passed before and after; matched-state axe rule IDs unchanged. Automatic repair unsupported in both. | [Real application study](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49519356373) |
+
+Do not add these sets together as an independent accuracy sample. The fixtures are authored, some scenarios share structures, and the unmodified external evaluation uses only one application. The mutation study deliberately injects faults; the separate rename study reproduces existing double-click-only behavior in two independently maintained implementations of one demonstration app, not production deployments or newly discovered defects. The model comparison is small and does not establish general AI accuracy.
 
 ## Challenges
 
@@ -81,4 +83,4 @@ Evaluate more independently authored applications and assistive technologies; im
 
 ## Limitations
 
-No claim of prompt-injection immunity, universal model accuracy, WCAG certification, universal website support, first-ever innovation, fully autonomous task discovery, or production-ready automatic source repair. Runtime probes only affect isolated browser sessions. Public showcase contains recorded synthetic evidence. The independent app evaluation is exploratory.
+No claim of prompt-injection immunity, universal model accuracy, WCAG certification, universal website support, first-ever innovation, fully autonomous task discovery, or production-ready automatic source repair. Runtime probes only affect isolated browser sessions. Public showcase contains recorded synthetic evidence. The independent app evaluations are exploratory. The keyboard comparison tests the declared bounded route, not all possible assistive technology or keyboard routes.
