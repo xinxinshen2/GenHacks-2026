@@ -15,6 +15,14 @@ try{
  assert.ok(index.evaluations.length>=3);
  assert.equal(await page.getByRole('link',{name:'Original CI run and evidence'}).count(),index.evaluations.length);
  for(const e of index.evaluations){await page.getByRole('heading',{name:e.title,exact:true}).waitFor();assert.ok(await page.locator('a[href="'+e.run+'"]').count());}
+ await page.getByRole('link',{name:'Inspect real upstream case studies'}).click();
+ await page.getByRole('heading',{name:'One task. Two input methods. Different outcomes.'}).waitFor();
+ assert.equal(await page.getByRole('table').count(),2);
+ assert.equal(await page.getByRole('link',{name:'Pinned unmodified source'}).count(),2);
+ assert.equal(await page.getByText('2 / 2 verified comparison cases',{exact:true}).count(),1);
+ await page.getByText('Actual sequential focus evidence',{exact:true}).first().click();
+ assert.ok(await page.getByText(/Tab 40/).count());
+ await page.getByRole('link',{name:'EqualFlow / Evidence Lab'}).click();
  await page.getByRole('link',{name:'Build a test contract'}).click();
  await page.getByRole('button',{name:'Preview contract'}).click();
  const contract=JSON.parse(await page.locator('#json').textContent());
