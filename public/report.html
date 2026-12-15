@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EqualFlow — Custom journey evidence</title><style>
 *{box-sizing:border-box}body{margin:0;background:#f2f7f5;color:#173139;font:15px/1.55 system-ui}header{overflow-wrap:anywhere;padding:20px max(20px,calc((100vw - 1100px)/2));background:#142e36;color:white}header a{color:#bcdfd3}main{max-width:1100px;margin:auto;padding:28px 20px}h1{font-size:clamp(27px,5vw,42px);letter-spacing:-1px;margin:10px 0}h2{font-size:21px}.panel{overflow-wrap:anywhere;min-width:0;background:white;border:1px solid #ceded8;border-radius:14px;padding:20px;margin:18px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.pass{color:#17654f;font-weight:bold}.fail{color:#a42c37;font-weight:bold}label{display:block;font-weight:bold}input{margin-top:10px;max-width:100%}img{width:100%;border:1px solid #d8e4e0;border-radius:8px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#edf4f0;padding:10px;border-radius:6px}details{margin-top:10px}li{margin-bottom:8px}button{font:inherit;padding:10px 16px}textarea{display:block;width:100%;min-height:180px;margin:12px 0;font:14px/1.5 ui-monospace,monospace;border:1px solid #78958b;padding:12px;border-radius:7px;color:#173139;background:#fff}a{color:#12634f}:focus-visible{outline:3px solid #9a4d00;outline-offset:3px}@media(max-width:720px){.grid{grid-template-columns:minmax(0,1fr)}}
-</style></head><body><header><strong>EqualFlow / Custom journeys</strong> · <a href="./">Fixture lab</a> · <a href="./studio.html">Journey studio</a></header><main><h1>Inspect a real journey report.</h1><p>Run the local EqualFlow audit CLI against your own test application, then open its exported JSON. The report stays in this browser; it is not uploaded.</p><section class="panel" id="embedded-panel" hidden><h2>Measured judge demonstration</h2><p>Captured by real Chromium executions in CI. Select a case to inspect the original evidence. This offline artifact is not a live test service.</p><label for="embedded-select">Choose recorded case</label><select id="embedded-select" style="display:block;padding:10px;font:inherit;max-width:100%;margin-top:8px"></select></section><section class="panel"><label for="file">Open a custom journey JSON report</label><input id="file" type="file" accept=".json,application/json"><p id="status" role="status" aria-live="polite">No report loaded.</p></section><div id="results"></div></main><script type="module">
+</style></head><body><header><strong>EqualFlow / Custom journeys</strong> · <a href="./">Fixture lab</a> · <a href="./studio.html">Journey studio</a></header><main><h1>Inspect a real journey report.</h1><p>Open the JSON from the fixture lab or run the local EqualFlow audit CLI against your own test application. The report stays in this browser; it is not uploaded.</p><section class="panel" id="embedded-panel" hidden><h2>Measured judge demonstration</h2><p>Captured by real Chromium executions in CI. Select a case to inspect the original evidence. This offline artifact is not a live test service.</p><label for="embedded-select">Choose recorded case</label><select id="embedded-select" style="display:block;padding:10px;font:inherit;max-width:100%;margin-top:8px"></select></section><section class="panel"><label for="file">Open a custom journey JSON report</label><input id="file" type="file" accept=".json,application/json"><p id="status" role="status" aria-live="polite">No report loaded.</p></section><div id="results"></div></main><script type="module">
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 function evidence(path){
@@ -38,8 +38,9 @@ function issueText(r){
  lines.push('','## Recorded keyboard actions',...trace.slice(0,80).map(t=>'- '+clean(t.action)+(t.focus?.id?' — focus: '+clean(t.focus.id):t.focus?.tag?' — focus: '+clean(t.focus.tag):'')));
  if(!trace.length)lines.push('- No keyboard actions recorded.');
  if(trace.length>80)lines.push('- Additional trace events omitted; inspect the original JSON.');
- lines.push('','## Repair validation','- Runtime probe: '+clean(r.repairProbe?.status??'not attempted'),'- Comparison build: '+(r.after?clean(r.after.outcome):'not run'),'- Verified comparison repair: '+(r.repair.verified===true?'yes':r.repair.verified===false?'no':'not attempted'));
+ lines.push('','## Repair validation','- Runtime probe: '+clean(r.repairProbe?.status??'not attempted'),'- Repair replay: '+(r.after?clean(r.after.outcome):'not run'),'- Repair strategy: '+clean(r.repair.strategy),'- Verified comparison repair: '+(r.repair.verified===true?'yes':r.repair.verified===false?'no':'not attempted'));
  if(r.repairProbe?.candidate)lines.push('- Candidate: '+state(r.repairProbe.candidate));
+ if(r.repair.sourcePatch)lines.push('- Source transformation: '+state(r.repair.sourcePatch));
  lines.push('','## Scope','This is task-level browser evidence, not WCAG certification. Runtime probes are isolated experiments, not deployed fixes. Inspect the original report before filing or publishing this summary.');
  return lines.join('\n')+'\n';
 }
@@ -51,11 +52,33 @@ function issuePanel(r){
  const download=el('button','Download issue.md');download.type='button';download.addEventListener('click',()=>{const url=URL.createObjectURL(new Blob([area.value],{type:'text/markdown;charset=utf-8'}));const a=el('a');a.href=url;a.download='equalflow-issue.md';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
  panel.append(details,download);return panel;
 }
-function render(r){
+function normalizeReport(raw){
+ if(raw?.schemaVersion!==3)return raw;
+ if(!raw.before?.mouse?.steps||!raw.before?.keyboard?.steps||!raw.repair||!Array.isArray(raw.limitations))throw Error('Invalid fixture report.');
+ const plan=raw.plan||{};
+ const adaptStep=(s,i)=>{
+  const declared=plan.steps?.[i];
+  return {...s,index:i,kind:declared?.kind||'unknown',target:s.id?'#'+s.id:'unknown',expected:declared?.assert||s.expected};
+ };
+ const adaptPath=p=>({...p,steps:p.steps.map(adaptStep)});
+ const adaptComparison=r=>{
+  if(!r)return null;
+  const mouse=adaptPath(r.mouse),keyboard=adaptPath(r.keyboard);
+  return {...r,mouse,keyboard,failedStep:keyboard.steps.find(s=>!s.pass)||mouse.steps.find(s=>!s.pass)||null};
+ };
+ const attempted=raw.repair.strategy!=='Not attempted';
+ return {schemaVersion:4,originalSchemaVersion:3,title:'Fixture investigation — '+raw.scenario,url:'Built-in local fixture /fixture/'+raw.scenario,generatedAt:raw.generatedAt,fixturePlan:plan,before:adaptComparison(raw.before),after:attempted?adaptComparison(raw.after):null,afterLabel:'After / '+raw.repair.strategy,repair:{...raw.repair,verified:attempted?raw.repair.verified:null},limitations:[...raw.limitations,'This view adapts the original schema-3 fixture report locally; it does not rerun or change the original browser measurements.']};
+}
+function render(input){
+ const r=normalizeReport(input);
  if(r.schemaVersion!==4||!r.before?.mouse?.steps||!r.before?.keyboard?.steps||!Array.isArray(r.limitations))throw Error('Not a supported custom journey report.');
  const summary=el('section',undefined,'panel');summary.append(el('h2',r.title),el('p','Source: '+r.url),el('p','Repair verification: '+(r.repair.verified===null?'Not attempted':r.repair.verified?'Verified':'Not verified')));
  if(r.planning){summary.append(el('h3','Planning evidence'),el('p','Mode: '+r.planning.mode+' · Model selections: '+r.planning.modelSelections+' / '+r.planning.totalSteps+' · Fallbacks: '+r.planning.fallbacks));if(r.planning.mode==='adaptive'&&typeof r.planning.referenceValidated==='boolean')summary.append(el('p','Reference targets: '+(r.planning.referenceValidated?'validated for observed selections':'invalid or unknown')+' · Strict model-only task completion: '+(r.planning.strictCompletedWithoutFallback?'PASS':'not achieved')));const d=el('details');d.append(el('summary','View observed controls and model decisions'),el('pre',JSON.stringify(r.before.mouse.selections,null,2)));summary.append(d);}
- const nodes=[summary,comparison('Before / original application',r.before),issuePanel(r)];if(r.after)nodes.push(comparison('After / developer-provided comparison build',r.after));
+ if(r.fixturePlan){const p=r.fixturePlan;summary.append(el('h3','Fixture planning evidence'),el('p','Source: '+(p.source||'unknown')+(p.note?' · '+p.note:'')));const d=el('details');d.append(el('summary','View original model/reference plan'),el('pre',JSON.stringify(p,null,2)));summary.append(d);}
+ const nodes=[summary,comparison('Before / original application',r.before),issuePanel(r)];if(r.after)nodes.push(comparison(r.afterLabel||'After / developer-provided comparison build',r.after));
+ if(r.originalSchemaVersion===3&&r.repair.strategy!=='Not attempted'){
+  const p=r.repair;const panel=el('section',undefined,'panel');panel.append(el('h2','Fixture repair evidence'),el('p','Strategy: '+p.strategy),el('p','Browser-verified source transformation: '+(p.sourceVerified===null||p.sourceVerified===undefined?'not attempted':p.sourceVerified?'yes':'no')),el('p','Browser-verified runtime candidate: '+(p.candidateVerified===null||p.candidateVerified===undefined?'not attempted':p.candidateVerified?'yes':'no')));if(p.sourcePatch)panel.append(el('pre',JSON.stringify(p.sourcePatch,null,2)));nodes.push(panel);
+ }
  if(r.repairProbe){const p=r.repairProbe;const panel=el('section',undefined,'panel');panel.append(el('h2','Runtime repair experiment'),el('p','Status: '+p.status,p.status==='verified'?'pass':p.status==='rejected'?'fail':undefined),el('p','This is an isolated browser modification, not a deployed source fix.'));if(p.candidate)panel.append(el('pre',JSON.stringify(p.candidate,null,2)));nodes.push(panel);if(p.comparison)nodes.push(comparison('Runtime probe / replay',p.comparison));}
  const scope=el('section',undefined,'panel');scope.append(el('h2','Scope and limitations'));const list=el('ul');for(const item of r.limitations)list.append(el('li',item));scope.append(list);nodes.push(scope);$('results').replaceChildren(...nodes);
 }
