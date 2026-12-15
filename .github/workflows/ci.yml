@@ -12,7 +12,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install
+      - run: node verify-syntax.mjs
+      - run: npm install --ignore-scripts
       - run: npx playwright install --with-deps chromium
       - run: npm test
       - run: npm run benchmark
