@@ -4,7 +4,8 @@
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 function evidence(path){
- const a=el('article');a.append(el('h3',path.mode+' journey'),el('p',path.pass?'PASS':'FAIL',path.pass?'pass':'fail'));
+ const a=el('article');a.append(el('h3',path.mode+' journey'),el('p',path.skipped?'NOT RUN':path.pass?'PASS':'FAIL',path.pass?'pass':'fail'));
+ if(path.skipped)a.append(el('p',path.reason||'Not executed'));
  const list=el('ol');
  for(const s of path.steps){const li=el('li',s.label+' — '+(s.pass?'PASS':'FAIL'));if(!s.pass)li.append(el('pre',JSON.stringify({expected:s.expected,observed:s.observed,precondition:s.precondition,reason:s.reason},null,2)));list.append(li)}a.append(list);
  if(typeof path.screenshot==='string'&&/^[A-Za-z0-9+/=]+$/.test(path.screenshot)){const img=el('img');img.alt=path.mode+' journey final screenshot';img.src='data:image/jpeg;base64,'+path.screenshot;a.append(img)}
@@ -12,7 +13,7 @@ function evidence(path){
 }
 function comparison(label,r){
  const section=el('section',undefined,'panel');section.append(el('h2',label),el('p',r.outcome,r.outcome==='both-pass'?'pass':'fail'),el('p','Initial-page axe violations: '+r.staticAudit.violationCount));
- if(r.planningTargetValid===false)section.append(el('p','Inconclusive: the selected control does not match the declared task target, or its identity could not be established. Raw execution: '+r.rawOutcome+'. No repair or comparison-build claim is made.','fail'));
+ if(r.planningTargetValid===false)section.append(el('p','Inconclusive: the selected control does not match the declared task target, or its identity could not be established. Comparison status: '+r.rawOutcome+'. No repair or comparison-build claim is made.','fail'));
  const grid=el('div',undefined,'grid');grid.append(evidence(r.mouse),evidence(r.keyboard));section.append(grid);return section;
 }
 function render(r){
