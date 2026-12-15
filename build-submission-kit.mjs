@@ -11,6 +11,8 @@ const baseline=JSON.parse(await readFile('results/benchmark.json','utf8'));
 const custom=JSON.parse(await readFile('results/custom-summary.json','utf8'));
 const quality=JSON.parse(await readFile('results/showcase-quality.json','utf8'));
 const build=JSON.parse(await readFile('results/showcase/build.json','utf8'));
+const component=JSON.parse(await readFile('results/component-summary.json','utf8'));
+if(component.version!=='2.20.1'||component.cases.length!==2||component.cases.some(c=>c.outcome!=='both-pass'||c.tabs!==1))throw Error('Shoelace component verification required');
 const suite=JSON.parse(await readFile('results/ci-suite/summary.json','utf8'));
 if(suite.exitCode!==0||suite.passed!==2||suite.failures!==0||suite.errors!==0)throw Error('Passing example CI suite required');
 if(baseline.differential.fn!==0||baseline.differential.fp!==0||!Array.isArray(custom.rows)||custom.rows.length!==custom.caseCount||custom.rows.length<6||custom.rows.some(r=>typeof r.expectedBarrier!=='boolean'||typeof r.observedBarrier!=='boolean'||typeof r.expectedProbe!=='string'||typeof r.observedProbe!=='string'||r.expectedBarrier!==r.observedBarrier||r.expectedProbe!==r.observedProbe||r.regression===true))throw Error('Measured fixture or custom benchmark mismatch');
@@ -30,7 +32,9 @@ const copies=[
  ['docs/final-submission-checklist.md','final-submission-checklist.md'],
  ['docs/verified-evaluations.json','historical-evidence-index.json'],
  ['results/ci-suite/summary.json','ci-suite-summary.json'],
- ['results/ci-suite/junit.xml','ci-suite-junit.xml']
+ ['results/ci-suite/junit.xml','ci-suite-junit.xml'],
+ ['results/component-summary.json','component-summary.json'],
+ ['results/component-evidence.json','component-evidence.json']
 ];
 for(const [from,to] of copies)await copyFile(from,join(destination,to));
 await mkdir(join(destination,'showcase'),{recursive:true});
