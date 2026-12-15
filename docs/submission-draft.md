@@ -47,9 +47,10 @@ The following numbers describe specific experiments, not population-level accura
 | Authored AI challenge suite | Qwen3 8B: initial 3/5 flows, 4/6 exact targets; revised repeat 5/5 flows, 6/6 exact targets, zero fallback and one verified repair. This is a development regression suite, not blind evaluation. | [Initial run](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49511577125), [Repeat](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49512770381) |
 | Contextual lightweight model | Qwen2.5 1.5B: 2/2 strict upstream journeys, 7/7 targets, zero fallback; separate semantic test 14/24 | [Upstream run](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49511087338), [semantic run](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49510957571) |
 | Full 8B regression with reference guards | 23/24 semantic targets; 2/2 strict upstream journeys with 7/7 exact targets; 4/5 challenge flows. One wrong challenge choice was blocked before action, with empty mouse/keyboard traces and no repair. | [Original run](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49515466020) |
+| Cross-domain original applications | 6/6 predeclared outcomes across three independently maintained static demos: five task controls passed with both input methods; Kanban rename had an existing keyboard barrier and the developer comparison restored both paths. | [Cross-domain study](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49640320199) |
 | Existing upstream rename barriers | Percy ES6 and Cypress React TodoMVC: original mouse success and keyboard failure in 2/2 existing editing flows; developer-provided comparison restored both paths in 2/2; completion controls passed before and after; matched-state axe rule IDs unchanged. Automatic repair unsupported in both. | [Real application study](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49519356373) |
 
-Do not add these sets together as an independent accuracy sample. The fixtures are authored, some scenarios share structures, and the unmodified external evaluation uses only one application. The mutation study deliberately injects faults; the separate rename study reproduces existing double-click-only behavior in two independently maintained implementations of one demonstration app, not production deployments or newly discovered defects. The model comparison is small and does not establish general AI accuracy.
+Do not add these sets together as an independent accuracy sample. The fixtures are authored, some scenarios share structures, and the original upstream studies cover two TodoMVC implementations and three separate static demo applications. The mutation study deliberately injects faults; the separate rename study reproduces existing double-click-only behavior in two independently maintained implementations of one demonstration app, not production deployments or newly discovered defects. The model comparison is small and does not establish general AI accuracy.
 
 ## Challenges
 
@@ -69,7 +70,7 @@ Task accessibility and static conformance are complementary signals. A passing k
 
 ## What's next
 
-Evaluate more independently authored applications and assistive technologies; improve keyboard navigation coverage and source-level repair proposals; validate with real users; add isolated, authenticated hosted testing.
+Evaluate more production-representative independently authored applications and assistive technologies; improve keyboard navigation coverage and source-level repair proposals; validate with real users; add isolated, authenticated hosted testing.
 
 ## Links / submission checklist
 
