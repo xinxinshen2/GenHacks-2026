@@ -8,7 +8,7 @@ Rules rechecked on 2026-12-15 against [official challenge](https://genhacks-open
 - Disclose ChatGPT-assisted development, Ollama/Qwen, Playwright, axe-core, Express, and the independent MIT-licensed TodoMVC evaluation. Do not imply upstream code is original work.
 - Source: https://github.com/xinxinshen2/GenHacks-2026
 - Showcase: https://xinxinshen2.github.io/GenHacks-2026/
-- Entrant-reported YouTube video: https://youtu.be/T0jx_ISLHcM . Verify signed-out playback and embedding. The historical 109-second captioned recording is separate from later model evaluation.
+- Entrant-reported YouTube video: https://youtu.be/YcwBGM8wLw4 . Verify signed-out playback and embedding. The 140-second captioned recording includes the measured upstream case studies and developer handoff.
 - Use the verified submission kit from a successful CI run and retain its manifest. Check that the independent package verification step passes and the published build revision matches the chosen release.
 - Confirm the public showcase, code and video links work without special permissions.
 - Paste the reviewed English description from submission-draft.md and add the actual video URL. Add every real team member; do not invent contributors.
@@ -23,6 +23,6 @@ All four judging dimensions have equal weight (25% each).
 | Impact | Scholarship barrier teaching example; actual same-task mouse/keyboard comparison; two unmodified upstream rename barriers and matched-state study | No real-user usability study or deployment impact has been measured. |
 | Technical execution | Actual Chromium runs, independent assertions, source transformation and replay, adaptive model experiment, CI batch gate with JUnit output, Docker smoke test, public showcase | Repairs are constrained; runtime probes are not deployed source fixes. |
 | Creativity | Task-level differential evidence plus verification of candidate repairs; explicit rejection of ineffective fixes | Do not claim invention of keyboard testing, AI testing, or universal novelty. |
-| Presentation | Public interactive teaching example, captured evidence and 109-second video draft | The public site includes an editable task-contract Studio and a local report viewer, but does not run the automated testing backend; the entrant reports uploading the video; independent playback confirmation remains pending. |
+| Presentation | Public interactive teaching example, captured evidence and 140-second video draft | The public site includes an editable task-contract Studio and a local report viewer, but does not run the automated testing backend; the entrant reports uploading the video; independent playback confirmation remains pending. |
 
 The official requirements allow AI tools if disclosed. This checklist is not confirmation that the user has registered, uploaded a video, or submitted the entry.
