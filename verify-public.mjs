@@ -15,7 +15,7 @@ for(let attempt=1;attempt<=15;attempt++){
   const manifest=await read('build.json',true);
   if(expected)assert.equal(manifest.revision,expected,'Published build must match workflow commit');
   assert.equal(manifest.schemaVersion,1);
-  const [home,interaction,evidence,fixture,custom,historical,studio,viewer,realPage,realData]=await Promise.all([read(''),read('interaction.html'),read('evidence.html'),read('benchmark.json',true),read('custom-summary.json',true),read('verified-evaluations.json',true),read('studio.html'),read('report.html'),read('real-apps.html'),read('real-apps.json',true)]);
+  const [home,interaction,evidence,fixture,custom,historical,studio,viewer,realPage,realData,domainData]=await Promise.all([read(''),read('interaction.html'),read('evidence.html'),read('benchmark.json',true),read('custom-summary.json',true),read('verified-evaluations.json',true),read('studio.html'),read('report.html'),read('real-apps.html'),read('real-apps.json',true),read('cross-domain.json',true)]);
   assert.match(home,/Every journey matters/);
   assert.ok(home.includes('https://youtu.be/YcwBGM8wLw4'),'Published showcase must link to the current competition video');
   assert.ok(!home.includes('T0jx_ISLHcM'),'Retired video must not be linked from the showcase');
@@ -27,10 +27,11 @@ for(let attempt=1;attempt<=15;attempt++){
   assert.match(realPage,/2 \/ 2 verified comparison cases/);
   assert.equal(realData.summary.verified,2);
   assert.equal(realData.summary.caseCount,2);
+  assert.match(realPage,/Cross-domain task study/);assert.equal(domainData.summary.expectationsMet,6);assert.equal(domainData.summary.applications,3);
   assert.equal(fixture.fixtureCount,manifest.fixtureCases);
   assert.equal(custom.caseCount,manifest.customCases);
   assert.ok(historical.evaluations.length>=3);
-  console.log(JSON.stringify({publicUrl:base.href,revision:manifest.revision,verifiedAssets:11,fixtureCases:manifest.fixtureCases,customCases:manifest.customCases},null,2));
+  console.log(JSON.stringify({publicUrl:base.href,revision:manifest.revision,verifiedAssets:12,fixtureCases:manifest.fixtureCases,customCases:manifest.customCases},null,2));
   process.exit(0);
  }catch(e){last=e;console.warn('Public check attempt '+attempt+': '+e.message);if(attempt<15)await new Promise(r=>setTimeout(r,4000));}
 }
