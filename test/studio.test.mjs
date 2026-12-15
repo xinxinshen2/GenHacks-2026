@@ -58,6 +58,13 @@ test('journey studio exports a valid editable contract in a real browser',{timeo
   assert.equal(await page.getByText('Browser-verified source transformation: yes',{exact:true}).count(),1);
   await page.getByText('Preview issue text',{exact:true}).click();
   assert.match(await page.locator('#issue-draft').inputValue(),/Repair strategy: Verified source patch/);
+  const diffPromise=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Download verified source diff'}).click();
+  const diffFile=await diffPromise;
+  assert.equal(diffFile.suggestedFilename(),'equalflow-source-snippet.diff');
+  const diff=await readFile(await diffFile.path(),'utf8');
+  assert.ok(diff.includes('-'+fixtureReport.repair.sourcePatch.original));
+  assert.ok(diff.includes('+'+fixtureReport.repair.sourcePatch.replacement));
   await page.goto(base+'/studio.html');
   await page.getByRole('checkbox',{name:'Enable adaptive local AI target selection'}).check();
   await page.getByRole('button',{name:'Add action'}).click();
