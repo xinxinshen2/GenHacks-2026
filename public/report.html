@@ -31,6 +31,7 @@ function issueText(r){
   lines.push('','## First recorded failure','- Action: '+clean(failed.label),'- Reference or selected target: '+clean(failed.target),'- Reason: '+clean(failed.reason),'- Expected state: '+state(failed.expected),'- Observed state: '+state(failed.observed));
   if(failed.precondition)lines.push('- Initial state check: '+state(failed.precondition));
  }
+ if(before.outcome==='inconclusive-tab-limit')lines.push('','**Inconclusive navigation:** the declared Tab budget ended before a potentially focusable target was reached. Increase the budget or investigate navigation manually.');
  if(before.planningTargetValid===false)lines.push('','**Inconclusive planning result:** a target was invalid or unknown; do not file this as a confirmed accessibility defect.');
  lines.push('','## Reproduce','Run the exported task contract on the authorized test environment. Use separate disposable sessions for mouse and keyboard.');
  for(const [i,s] of before.mouse.steps.entries())lines.push((i+1)+'. '+clean(s.label)+' — '+clean(s.kind)+(s.mouseAction==='double-click'?' (mouse double-click)':'')+' — '+clean(s.target));
@@ -77,7 +78,15 @@ function render(input){
  if(r.fixturePlan){const p=r.fixturePlan;summary.append(el('h3','Fixture planning evidence'),el('p','Source: '+(p.source||'unknown')+(p.note?' · '+p.note:'')));const d=el('details');d.append(el('summary','View original model/reference plan'),el('pre',JSON.stringify(p,null,2)));summary.append(d);}
  const nodes=[summary,comparison('Before / original application',r.before),issuePanel(r)];if(r.after)nodes.push(comparison(r.afterLabel||'After / developer-provided comparison build',r.after));
  if(r.originalSchemaVersion===3&&r.repair.strategy!=='Not attempted'){
-  const p=r.repair;const panel=el('section',undefined,'panel');panel.append(el('h2','Fixture repair evidence'),el('p','Strategy: '+p.strategy),el('p','Browser-verified source transformation: '+(p.sourceVerified===null||p.sourceVerified===undefined?'not attempted':p.sourceVerified?'yes':'no')),el('p','Browser-verified runtime candidate: '+(p.candidateVerified===null||p.candidateVerified===undefined?'not attempted':p.candidateVerified?'yes':'no')));if(p.sourcePatch)panel.append(el('pre',JSON.stringify(p.sourcePatch,null,2)));nodes.push(panel);
+  const p=r.repair;const panel=el('section',undefined,'panel');panel.append(el('h2','Fixture repair evidence'),el('p','Strategy: '+p.strategy),el('p','Browser-verified source transformation: '+(p.sourceVerified===null||p.sourceVerified===undefined?'not attempted':p.sourceVerified?'yes':'no')),el('p','Browser-verified runtime candidate: '+(p.candidateVerified===null||p.candidateVerified===undefined?'not attempted':p.candidateVerified?'yes':'no')));if(p.sourcePatch){
+   panel.append(el('pre',JSON.stringify(p.sourcePatch,null,2)));
+   const patch=p.sourcePatch;
+   if(p.sourceVerified===true&&typeof patch.original==='string'&&typeof patch.replacement==='string'){
+    const diff=['--- original fixture snippet','+++ browser-verified fixture snippet','@@ source transformation @@',...patch.original.split('\n').map(x=>'-'+x),...patch.replacement.split('\n').map(x=>'+'+x),''].join('\n');
+    panel.append(el('p','Verified fixture source snippet difference. Review the actual file and adapt manually; this is not a complete repository patch.'));
+    const download=el('button','Download verified source diff');download.type='button';download.addEventListener('click',()=>{const url=URL.createObjectURL(new Blob([diff],{type:'text/plain;charset=utf-8'}));const a=el('a');a.href=url;a.download='equalflow-source-snippet.diff';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});panel.append(download);
+   }
+  }nodes.push(panel);
  }
  if(r.repairProbe){const p=r.repairProbe;const panel=el('section',undefined,'panel');panel.append(el('h2','Runtime repair experiment'),el('p','Status: '+p.status,p.status==='verified'?'pass':p.status==='rejected'?'fail':undefined),el('p','This is an isolated browser modification, not a deployed source fix.'));if(p.candidate)panel.append(el('pre',JSON.stringify(p.candidate,null,2)));nodes.push(panel);if(p.comparison)nodes.push(comparison('Runtime probe / replay',p.comparison));}
  const scope=el('section',undefined,'panel');scope.append(el('h2','Scope and limitations'));const list=el('ul');for(const item of r.limitations)list.append(el('li',item));scope.append(list);nodes.push(scope);$('results').replaceChildren(...nodes);
