@@ -1,4 +1,5 @@
 import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
 import {chooseTarget,observeControls} from './adaptive-planner.mjs';
 import {mkdir,writeFile} from 'node:fs/promises';
 if(!process.env.OLLAMA_MODEL)throw Error('OLLAMA_MODEL required');
@@ -35,7 +36,14 @@ try{
     const intent=words(ex.intent);
     const overlap=c=>[...words(c.label)].filter(w=>intent.has(w)).length;
     const lexical=[...controls].sort((a,b)=>overlap(b)-overlap(a))[0];
-    const correct=async selector=>selector?await page.locator(selector).evaluate(e=>e.id==='control-'+ex.correct).catch(()=>false):false;
+    const correct=async selector=>{
+     if(!selector)return false;
+     const locator=page.locator(selector);
+     assert.equal(await locator.count(),1,'Scoring requires exactly one target');
+     return await locator.evaluate((e,expectedId)=>e.id===expectedId,'control-'+ex.correct);
+    };
+    assert.equal(await correct(expectedSelector),true,'Positive scoring control');
+    assert.equal(await correct('#control-'+((ex.correct+1)%ex.labels.length)),false,'Negative scoring control');
     const t=Date.now();
     const choice=await chooseTarget(page,step,{model:process.env.OLLAMA_MODEL});
     const selectedCorrect=await correct(choice.selector);
@@ -45,6 +53,6 @@ try{
   }
  }
 }finally{await browser.close();}
-const summary={model:process.env.OLLAMA_MODEL,caseCount:rows.length,uniqueIntents:examples.length,modelCorrect:rows.filter(r=>r.modelCorrect).length,fallbacks:rows.filter(r=>r.fallback).length,firstCorrect:rows.filter(r=>r.firstCorrect).length,lexicalCorrect:rows.filter(r=>r.lexicalCorrect).length,totalDurationMs:Date.now()-started,rows,limitations:['Authored semantic control-selection examples, not blind real-world tasks. Reversed control order is a paired robustness check, not an independent intent.','No expected selector, assertion, control identifier or answer is included in the model prompt. Fallbacks are always scored incorrect.','Selection-only experiment, distinct from end-to-end browser journey evaluation.','Lexical baseline uses raw English word overlap with DOM-order tie breaking; it is not a state-of-the-art semantic matcher.']};
+const summary={scoringVersion:2,model:process.env.OLLAMA_MODEL,caseCount:rows.length,uniqueIntents:examples.length,modelCorrect:rows.filter(r=>r.modelCorrect).length,fallbacks:rows.filter(r=>r.fallback).length,firstCorrect:rows.filter(r=>r.firstCorrect).length,lexicalCorrect:rows.filter(r=>r.lexicalCorrect).length,totalDurationMs:Date.now()-started,rows,limitations:['Authored semantic control-selection examples, not blind real-world tasks. Reversed control order is a paired robustness check, not an independent intent.','No expected selector, assertion, control identifier or answer is included in the model prompt. Fallbacks are always scored incorrect.','Selection-only experiment, distinct from end-to-end browser journey evaluation.','Lexical baseline uses raw English word overlap with DOM-order tie breaking; it is not a state-of-the-art semantic matcher.']};
 await mkdir('results',{recursive:true});await writeFile('results/semantic-selection-summary.json',JSON.stringify(summary,null,2));console.log(JSON.stringify(summary,null,2));
 if(summary.fallbacks===summary.caseCount)process.exitCode=1;
