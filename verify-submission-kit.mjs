@@ -38,7 +38,7 @@ async function walk(dir,prefix=''){
 }
 await walk(root);
 assert.deepEqual(actual.sort(),[...entries.keys()].sort());
-for(const required of ['START-HERE.md','source.zip','submission-draft.md','fixture-benchmark.json','custom-summary.json','custom-evidence.json','showcase-quality.json','showcase/index.html','showcase/studio.html','showcase/report.html','showcase/build.json','offline-evidence.html','historical-evidence-index.json'])assert.ok(entries.has(required),'Missing release item: '+required);
+for(const required of ['START-HERE.md','source.zip','submission-draft.md','fixture-benchmark.json','custom-summary.json','custom-evidence.json','showcase-quality.json','showcase/index.html','showcase/studio.html','showcase/report.html','showcase/real-apps.html','showcase/real-apps.json','ci-suite-summary.json','ci-suite-junit.xml','showcase/build.json','offline-evidence.html','historical-evidence-index.json'])assert.ok(entries.has(required),'Missing release item: '+required);
 const expectedSource=execFileSync('git',['archive','--format=zip','--prefix=EqualFlow/',revision],{maxBuffer:64*1024*1024});
 assert.equal(hash(expectedSource),entries.get('source.zip').sha256,'Source archive differs from exact Git revision');
 const json=async name=>JSON.parse(await readFile(join(root,name),'utf8'));
@@ -49,7 +49,10 @@ assert.equal(manifest.customCases,custom.caseCount);
 assert.equal(build.fixtureCases,fixture.fixtureCount);
 assert.equal(build.customCases,custom.caseCount);
 assert.equal(manifest.qualityChecks,quality.rows.length);
-assert.equal(quality.rows.length,15);
+assert.equal(quality.rows.length,18);
+const suite=await json('ci-suite-summary.json');
+assert.equal(suite.exitCode,0);assert.equal(suite.passed,2);assert.equal(suite.errors,0);assert.equal(suite.failures,0);
+const real=await json('showcase/real-apps.json');assert.equal(real.summary.verified,2);assert.equal(real.summary.caseCount,2);
 assert.ok(quality.rows.every(r=>!r.horizontalOverflow&&r.pageErrors.length===0&&!r.violations.some(v=>['serious','critical'].includes(v.impact))));
 assert.equal(hash(await readFile(join(root,'historical-evidence-index.json'))),hash(await readFile(join(root,'showcase/verified-evaluations.json'))));
 console.log(JSON.stringify({revision,verifiedFiles:actual.length,fixtureCases:manifest.fixtureCases,customCases:manifest.customCases,qualityChecks:manifest.qualityChecks,sourceArchiveVerified:true},null,2));
