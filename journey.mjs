@@ -87,6 +87,15 @@ async function verify(page,e){
  }while(Date.now()<deadline);
  return {pass:false,observed:value};
 }
+async function matchReference(page,referenceSelector,selectedSelector){
+ try{
+  const ref=page.locator(referenceSelector),selected=page.locator(selectedSelector);
+  if(await ref.count()!==1||await selected.count()!==1)return null;
+  const handle=await ref.elementHandle();
+  try{return await selected.evaluate((e,reference)=>e===reference,handle);}
+  finally{await handle.dispose();}
+ }catch{return null;}
+}
 async function run(browser,url,journey,mode,planner=null,candidate=null){
  const context=await contextFor(browser,url);const page=await context.newPage();
  const start=performance.now(),steps=[],trace=[],selections=[],resolvedSteps=[];
@@ -98,25 +107,25 @@ async function run(browser,url,journey,mode,planner=null,candidate=null){
     let choice;
     try{choice=await chooseTarget(page,original,planner)}catch(e){choice={selector:original.selector,source:'contract-fallback',note:e.message};}
     // Measure reference identity independently after selection; never include it in the model prompt.
-    let matchesReference=null;
-    try{
-     const ref=page.locator(original.selector),selected=page.locator(choice.selector);
-     if(await ref.count()===1&&await selected.count()===1){const handle=await ref.elementHandle();try{matchesReference=await selected.evaluate((e,reference)=>e===reference,handle);}finally{await handle.dispose();}}
-    }catch{} // unsupported reference/changed DOM remains unknown, not success
+    const matchesReference=await matchReference(page,original.selector,choice.selector);
     selection={label:original.label,...choice,matchesReference};
     selections.push(selection);
-    step={...original,selector:choice.selector};
+    step={...original,selector:choice.selector,referenceSelector:original.referenceSelector??original.selector};
    }
    resolvedSteps.push(step);
-   const t=performance.now();let result={pass:false,observed:null},reason=null,control=null,precondition=null;
+   const t=performance.now();let result={pass:false,observed:null},reason=null,control=null,precondition=null,targetIdentity=null;
    const startPath=new URL(page.url()).pathname+new URL(page.url()).search;
    try{
-    if(selection&&selection.matchesReference!==true)throw Error('Selected target identity invalid or unknown; action blocked before execution');
+    if(selection&&selection.matchesReference!==true){targetIdentity={valid:false,phase:'selection'};throw Error('Selected target identity invalid or unknown; action blocked before execution');}
     if(Object.hasOwn(step.expect,'before')){
      precondition=await verify(page,{...step.expect,equals:step.expect.before});
      if(!precondition.pass)throw Error('Required initial state not reached; action not attempted');
     }
     const l=page.locator(step.selector);await l.waitFor({state:'visible',timeout:4000});
+    if(step.referenceSelector){
+     targetIdentity={valid:(await matchReference(page,step.referenceSelector,step.selector))===true,phase:mode==='mouse'&&planner?'execution':'replay'};
+     if(!targetIdentity.valid)throw Error('Reference identity changed or unknown; action blocked before execution');
+    }
     if(await l.count()!==1)throw Error('Target selector must match one element');
     control=await l.evaluate(e=>({tag:e.tagName,role:e.getAttribute('role'),tabIndex:e.tabIndex,disabled:e.getAttribute('aria-disabled')==='true'||!!e.disabled}));
     if(candidate&&candidate.stepIndex===index&&candidate.path===startPath&&candidate.selector===step.selector)await applyRepair(l,candidate);
@@ -134,7 +143,7 @@ async function run(browser,url,journey,mode,planner=null,candidate=null){
     result=await verify(page,step.expect);
     if(!result.pass)reason='Independent expected state not reached';
    }catch(e){reason=e.message;}
-   steps.push({index,kind:step.kind,startPath,control,label:step.label,target:step.selector,pass:result.pass,expected:step.expect,observed:result.observed,precondition,reason,location:page.url(),durationMs:Math.round(performance.now()-t)});
+   steps.push({index,kind:step.kind,startPath,control,label:step.label,target:step.selector,pass:result.pass,expected:step.expect,observed:result.observed,precondition,targetIdentity,reason,location:page.url(),durationMs:Math.round(performance.now()-t)});
    if(!result.pass)break;
   }
   return {mode,pass:steps.length===journey.steps.length&&steps.every(s=>s.pass),steps,trace,selections,resolvedSteps,durationMs:Math.round(performance.now()-start),screenshot:(await page.screenshot({type:'jpeg',quality:70})).toString('base64')};
@@ -151,13 +160,15 @@ async function audit(browser,url){
 async function compare(browser,url,journey,planner=null,candidate=null){
  const mouse=await run(browser,url,journey,'mouse',planner,candidate);
  const frozenSteps=journey.steps.map((s,i)=>mouse.resolvedSteps[i]??s);
- const invalidTarget=!!planner&&mouse.selections.some(s=>s.matchesReference!==true);
- const keyboard=invalidTarget?{mode:'keyboard',pass:false,skipped:true,reason:'Unvalidated model target; replay blocked',steps:[],trace:[],selections:[],resolvedSteps:[],durationMs:0,screenshot:null}:await run(browser,url,{...journey,steps:frozenSteps},'keyboard',null,candidate);
+ const mouseInvalidTarget=mouse.selections.some(s=>s.matchesReference!==true)||mouse.steps.some(s=>s.targetIdentity?.valid===false);
+ const keyboard=mouseInvalidTarget?{mode:'keyboard',pass:false,skipped:true,reason:'Unvalidated model target; replay blocked',steps:[],trace:[],selections:[],resolvedSteps:[],durationMs:0,screenshot:null}:await run(browser,url,{...journey,steps:frozenSteps},'keyboard',null,candidate);
+ const invalidTarget=mouseInvalidTarget||keyboard.steps.some(s=>s.targetIdentity?.valid===false);
+ const hasIdentityChecks=!!planner||journey.steps.some(s=>s.referenceSelector);
  const invalidPrecondition=[mouse,keyboard].some(path=>path.steps.some(s=>s.precondition?.pass===false));
  const rawOutcome=invalidTarget?'not-compared':invalidPrecondition?'inconclusive-precondition':mouse.pass?(keyboard.pass?'both-pass':'keyboard-barrier'):(keyboard.pass?'mouse-failure':'inconclusive-both-fail');
  const outcome=invalidTarget?'inconclusive-planning-target':rawOutcome;
  const barrier=outcome==='keyboard-barrier';
- return {mouse,keyboard,frozenSteps,staticAudit:await audit(browser,url),barrier,outcome,rawOutcome,planningTargetValid:planner?!invalidTarget:null,failedStep:keyboard.steps.find(s=>!s.pass)||mouse.steps.find(s=>!s.pass)||null};
+ return {mouse,keyboard,frozenSteps,staticAudit:await audit(browser,url),barrier,outcome,rawOutcome,planningTargetValid:hasIdentityChecks?!invalidTarget:null,failedStep:keyboard.steps.find(s=>!s.pass)||mouse.steps.find(s=>!s.pass)||null};
 }
 export async function investigateJourney(raw,{model=process.env.OLLAMA_MODEL,fetcher=fetch}={}){
  const journey=validateJourney(raw),browser=await chromium.launch({headless:true});
@@ -169,11 +180,11 @@ export async function investigateJourney(raw,{model=process.env.OLLAMA_MODEL,fet
   let repairProbe={status:journey.probeRepair?(before.planningTargetValid===false?'invalid-plan':before.barrier?'unsupported':'not-needed'):'disabled',candidate:null,comparison:null,verified:null,regression:null};
   if(candidate){
    const comparison=await compare(browser,journey.url,{...journey,steps:before.frozenSteps},null,candidate);
-   const verified=comparison.mouse.pass&&comparison.keyboard.pass;
+   const verified=comparison.outcome==='both-pass';
    repairProbe={status:verified?'verified':'rejected',candidate,comparison,verified,regression:before.mouse.pass&&!comparison.mouse.pass};
   }
   const modelSelections=before.mouse.selections.filter(s=>s.source==='ollama-selected').length;
   const planning={mode:journey.planning,model:planner?model??null:null,modelSelections,fallbacks:before.mouse.selections.length-modelSelections,plannedSteps:before.mouse.selections.length,totalSteps:journey.steps.length,completedWithoutFallback:!!planner&&before.mouse.pass&&modelSelections===journey.steps.length,referenceValidated:planner?before.planningTargetValid:null,strictCompletedWithoutFallback:!!planner&&before.planningTargetValid===true&&before.mouse.pass&&before.keyboard.pass&&modelSelections===journey.steps.length};
-  return {schemaVersion:4,title:journey.title,url:journey.url,afterUrl:journey.afterUrl,generatedAt:new Date().toISOString(),planning,before,after,repairProbe,repair:{strategy:after?'Developer-provided comparison build':'Not attempted',verified:after?before.barrier&&after.mouse.pass&&after.keyboard.pass:null,regression:after?before.mouse.pass&&!after.mouse.pass:null},limitations:['Only authorized loopback test servers; cross-origin requests blocked','Use disposable test data; both journeys may modify application state','Keyboard exploration is bounded to forward Tab navigation and declared activation keys','Adaptive planning, when enabled, maps declared intents to observed controls; it cannot change assertions or discover arbitrary tasks. Keyboard and comparison builds replay the frozen selections. A mismatched or unknown model-selected reference identity blocks the action and keyboard replay, makes the result inconclusive, and prevents repair and comparison-build verification; evidence of earlier validated actions is retained','Runtime repair probes modify isolated browser DOM only; no source files or deployed applications are repaired. Axe audits the unmodified initial page even during a probe','Initial-page axe audit and task completion are not WCAG certification','Separate browser sessions do not reset shared server-side state']};
+  return {schemaVersion:4,title:journey.title,url:journey.url,afterUrl:journey.afterUrl,generatedAt:new Date().toISOString(),planning,before,after,repairProbe,repair:{strategy:after?'Developer-provided comparison build':'Not attempted',verified:after?before.barrier&&after.mouse.pass&&after.keyboard.pass:null,regression:after?before.mouse.pass&&!after.mouse.pass:null},limitations:['Only authorized loopback test servers; cross-origin requests blocked','Use disposable test data; both journeys may modify application state','Keyboard exploration is bounded to forward Tab navigation and declared activation keys','Adaptive planning, when enabled, maps declared intents to observed controls; it cannot change assertions or discover arbitrary tasks. Keyboard and comparison builds replay the frozen selections. A mismatched or unknown model-selected reference identity blocks the action; reference identity is checked again before every replay, makes the result inconclusive, and prevents repair and comparison-build verification; evidence of earlier validated actions is retained','Runtime repair probes modify isolated browser DOM only; no source files or deployed applications are repaired. Axe audits the unmodified initial page even during a probe','Initial-page axe audit and task completion are not WCAG certification','Separate browser sessions do not reset shared server-side state']};
  }finally{await browser.close()}
 }
