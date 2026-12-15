@@ -2,12 +2,13 @@ name: Record real browser demo
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [champion-validation]
     paths:
       - 'record-demo.mjs'
       - '.github/workflows/record-demo.yml'
 permissions:
   contents: read
+  actions: read
 jobs:
   recording:
     runs-on: ubuntu-24.04
@@ -29,6 +30,13 @@ jobs:
       - run: npm run build:demo
       - run: node build-showcase.mjs
       - run: node verify-showcase.mjs
+      - name: Download measured upstream report from pinned CI run
+        uses: actions/download-artifact@v4
+        with:
+          name: naturally-occurring-task-barrier-evidence
+          run-id: 49519356373
+          github-token: ${{ github.token }}
+          path: results/upstream-recording
       - name: Record actual browser interactions
         run: node record-demo.mjs
       - uses: actions/upload-artifact@v4
@@ -37,6 +45,7 @@ jobs:
           path: |
             results/recording/equalflow-demo.webm
             results/recording/caption-timeline.json
+            results/recording/equalflow-captions.srt
       - name: Encode captioned review draft
         run: |
           ffmpeg -hide_banner -loglevel error -y -i results/recording/equalflow-demo.webm -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p -movflags +faststart results/recording/equalflow-demo.mp4
