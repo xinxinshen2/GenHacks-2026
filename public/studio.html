@@ -28,7 +28,7 @@ function add(s={}){
  const kind=field(grid,'select','Action type','kind',s.kind||'activate',['activate','text']);
  const val=field(grid,'input','Text to enter','value',s.value||'');
  const commit=field(grid,'select','After entering text','commitKey',s.commitKey||'none',['none','Enter']);
- const key=field(grid,'select','Keyboard activation key','key',s.key||'Enter',['Enter','Space']);
+ const key=field(grid,'select','Keyboard activation key (Auto: Space for checkbox/radio, otherwise Enter)','key',s.key||'Auto',['Auto','Enter','Space']);
  const mouse=field(grid,'select','Mouse activation gesture','mouseAction',s.mouseAction||'click',['click','double-click']);
  const expect=field(grid,'select','Expected state type','expectType',s.expect?.type||'text',['text','value','path','visible','checked']);
  const target=field(grid,'input','Expected state selector','expectSelector',s.expect?.selector||'');
@@ -66,7 +66,7 @@ function read(){
    if(expect.before===expect.equals)throw Error('Initial state and expected result must differ.');
   }
   const step={label:get('label'),selector:get('selector'),kind:get('kind'),expect};
-  if(step.kind==='text'){step.value=get('value');if(get('commitKey')==='Enter')step.commitKey='Enter';}else{step.key=get('key');if(get('mouseAction')==='double-click')step.mouseAction='double-click';}
+  if(step.kind==='text'){step.value=get('value');if(get('commitKey')==='Enter')step.commitKey='Enter';}else{if(get('key')!=='Auto')step.key=get('key');if(get('mouseAction')==='double-click')step.mouseAction='double-click';}
   result.steps.push(step);
  }
  if(!result.steps.length)throw Error('Add at least one action.');
