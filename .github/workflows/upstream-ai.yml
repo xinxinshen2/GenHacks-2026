@@ -1,0 +1,50 @@
+name: Upstream AI journey evaluation
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'upstream-ai-benchmark.mjs'
+      - '.github/workflows/upstream-ai.yml'
+permissions:
+  contents: read
+concurrency:
+  group: upstream-ai-evaluation
+  cancel-in-progress: true
+jobs:
+  evaluate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      OLLAMA_MODEL: qwen2.5:1.5b
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts
+      - run: npx playwright install --with-deps chromium
+      - name: Obtain pinned unmodified application
+        run: |
+          git clone https://github.com/percy/example-todomvc.git third-party/todomvc
+          git -C third-party/todomvc checkout --detach 4a2344b2207a72c680e5c559c72617498fb5b75b
+          cd third-party/todomvc
+          npm ci --ignore-scripts --omit=dev
+      - name: Start local CPU model
+        run: |
+          docker run -d --name equalflow-ollama -p 127.0.0.1:11434:11434 ollama/ollama:latest
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:11434/api/tags; then break; fi
+            sleep 2
+          done
+          docker exec equalflow-ollama ollama pull "$OLLAMA_MODEL"
+          docker image inspect ollama/ollama:latest --format '{{json .RepoDigests}}'
+          curl -fsS http://127.0.0.1:11434/api/tags
+      - run: node upstream-ai-benchmark.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: upstream-ai-evidence
+          path: results/
