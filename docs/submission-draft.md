@@ -18,7 +18,7 @@ A page can look correct and pass an automated rule check while a keyboard user s
 
 EqualFlow uses independent Chromium browser contexts to execute equivalent mouse and keyboard journeys. Developer-authored assertions determine whether a task succeeds. Optional local AI selects controls from live page observations; selected actions are then frozen for a fair comparison. Reference target identity is checked independently. The latest implementation blocks mismatched or unknown target identities before executing the action or replay, rather than accepting coincidental success or repairing the wrong control. The tool identifies the first failed step, records focus traces and screenshots, and can evaluate a constrained repair candidate without modifying a deployed application. A separate local CLI supports custom authorized development sites and comparison builds.
 
-The visual Journey Studio builds an editable task contract. The evidence viewer opens exported JSON locally. The public judge showcase displays recorded CI evidence and a separate manual interactive teaching example; it does not host automated browser testing.
+The visual Journey Studio creates, reopens and exports editable regression contracts. The public site also includes a browser-only contract editor and local JSON evidence viewer; these do not execute remote audits or upload files. The public judge showcase displays recorded CI evidence and a separate manual interactive teaching example; it does not host automated browser testing.
 
 ## How we built it
 
@@ -40,11 +40,9 @@ The following numbers describe specific experiments, not population-level accura
 | Adaptive local model, two-page study-room booking | 2/2 target selections; no fallback; comparison build verified | [Model experiment](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49236136742) |
 | Six authored custom-app cases | 4/4 barriers detected, 0 false positives, 2 verified probes, 1 rejected probe, 1 unsupported repair | [Custom benchmark](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49238712092) |
 | Unmodified upstream TodoMVC example | 5/5 task sequences passed with both input methods; one initial-page axe rule violation per journey | [Upstream evaluation](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49306062508) |
-
 | Three-model semantic comparison | Qwen2.5 1.5B: 18/24; Qwen3 4B: 12/24; Qwen3 8B: 24/24, no fallback | [Model scale comparison](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49509686185) |
 | Strict AI upstream journeys | Qwen3 8B: 2/2 completed, 7/7 exact reference target matches; 1.5B and 4B: 0/2 | [Same model comparison](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49509686185) |
 | Matched-state upstream mutation study | 3/3 deliberately injected keyboard barriers detected, zero new axe rule IDs, two verified focus repairs | [Mutation study](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49507345224) |
-
 | Authored AI challenge suite | Qwen3 8B: initial 3/5 flows, 4/6 exact targets; revised repeat 5/5 flows, 6/6 exact targets, zero fallback and one verified repair. This is a development regression suite, not blind evaluation. | [Initial run](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49511577125), [Repeat](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49512770381) |
 | Contextual lightweight model | Qwen2.5 1.5B: 2/2 strict upstream journeys, 7/7 targets, zero fallback; separate semantic test 14/24 | [Upstream run](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49511087338), [semantic run](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49510957571) |
 
