@@ -1,6 +1,6 @@
 // Stepwise semantic targeting, with independent developer-authored assertions.
 export async function observeControls(page){
- return page.evaluate(()=>Array.from(document.querySelectorAll('button,input:not([type=hidden]),a[href],textarea,select,[role=button],[role=checkbox],[role=link],[tabindex]')).filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'&&!e.disabled).map(e=>{
+ return page.evaluate(()=>Array.from(document.querySelectorAll('button,input:not([type=hidden]),a[href],textarea,select,[role=button],[role=checkbox],[role=link],[tabindex]')).filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'&&!e.disabled&&e.getAttribute('aria-disabled')!=='true').map(e=>{
   let selector=null;
   for(const attr of ['id','data-testid','data-test','name']){
    const value=e.getAttribute(attr);
@@ -8,7 +8,20 @@ export async function observeControls(page){
    const candidate='['+attr+'="'+CSS.escape(value)+'"]';
    if(document.querySelectorAll(candidate).length===1){selector=candidate;break;}
   }
-  return {selector,tag:e.tagName.toLowerCase(),role:e.getAttribute('role'),type:e.getAttribute('type'),label:(e.getAttribute('aria-label')||e.labels?.[0]?.textContent||e.textContent||e.placeholder||e.title||'').trim().slice(0,160)};
+  // Legacy applications often lack test IDs. Use only selectors unique across the entire current DOM.
+  const tag=e.tagName.toLowerCase();
+  if(!selector)for(const attr of ['aria-label','placeholder','href']){
+   const value=e.getAttribute(attr);
+   if(!value||value.length>250)continue;
+   const candidate=tag+'['+attr+'="'+CSS.escape(value)+'"]';
+   if(document.querySelectorAll(candidate).length===1){selector=candidate;break;}
+  }
+  if(!selector)for(const token of e.classList){
+   if(!token||token.length>100)continue;
+   const candidate=tag+'.'+CSS.escape(token);
+   if(document.querySelectorAll(candidate).length===1){selector=candidate;break;}
+  }
+  return {selector,tag,role:e.getAttribute('role'),type:e.getAttribute('type'),label:(e.getAttribute('aria-label')||e.labels?.[0]?.textContent||e.textContent||e.placeholder||e.title||'').trim().slice(0,160)};
  }).filter(c=>c.selector).slice(0,80));
 }
 export async function chooseTarget(page,step,{model,fetcher=fetch}={}){
