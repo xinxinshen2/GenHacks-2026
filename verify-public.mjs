@@ -15,15 +15,17 @@ for(let attempt=1;attempt<=15;attempt++){
   const manifest=await read('build.json',true);
   if(expected)assert.equal(manifest.revision,expected,'Published build must match workflow commit');
   assert.equal(manifest.schemaVersion,1);
-  const [home,interaction,evidence,fixture,custom,historical]=await Promise.all([read(''),read('interaction.html'),read('evidence.html'),read('benchmark.json',true),read('custom-summary.json',true),read('verified-evaluations.json',true)]);
+  const [home,interaction,evidence,fixture,custom,historical,studio,viewer]=await Promise.all([read(''),read('interaction.html'),read('evidence.html'),read('benchmark.json',true),read('custom-summary.json',true),read('verified-evaluations.json',true),read('studio.html'),read('report.html')]);
   assert.match(home,/Every journey matters/);
   assert.match(home,/Independent evidence and reproducibility/);
   assert.match(interaction,/Experience the barrier yourself/);
   assert.match(evidence,/embedded-reports/);
+  assert.match(studio,/Reopen an existing journey/);
+  assert.match(viewer,/Open a custom journey JSON report/);
   assert.equal(fixture.fixtureCount,manifest.fixtureCases);
   assert.equal(custom.caseCount,manifest.customCases);
   assert.ok(historical.evaluations.length>=3);
-  console.log(JSON.stringify({publicUrl:base.href,revision:manifest.revision,verifiedAssets:7,fixtureCases:manifest.fixtureCases,customCases:manifest.customCases},null,2));
+  console.log(JSON.stringify({publicUrl:base.href,revision:manifest.revision,verifiedAssets:9,fixtureCases:manifest.fixtureCases,customCases:manifest.customCases},null,2));
   process.exit(0);
  }catch(e){last=e;console.warn('Public check attempt '+attempt+': '+e.message);if(attempt<15)await new Promise(r=>setTimeout(r,4000));}
 }
