@@ -20,8 +20,8 @@ All four judging dimensions have equal weight (25% each).
 
 | Dimension | Show | Important caveat |
 |---|---|---|
-| Impact | Scholarship barrier teaching example; actual same-task mouse/keyboard comparison | No real-user usability study or deployment impact has been measured. |
-| Technical execution | Actual Chromium runs, independent assertions, source transformation and replay, adaptive model experiment, Docker smoke test, public showcase | Repairs are constrained; runtime probes are not deployed source fixes. |
+| Impact | Scholarship barrier teaching example; actual same-task mouse/keyboard comparison; two unmodified upstream rename barriers and matched-state study | No real-user usability study or deployment impact has been measured. |
+| Technical execution | Actual Chromium runs, independent assertions, source transformation and replay, adaptive model experiment, CI batch gate with JUnit output, Docker smoke test, public showcase | Repairs are constrained; runtime probes are not deployed source fixes. |
 | Creativity | Task-level differential evidence plus verification of candidate repairs; explicit rejection of ineffective fixes | Do not claim invention of keyboard testing, AI testing, or universal novelty. |
 | Presentation | Public interactive teaching example, captured evidence and 109-second video draft | The public site includes an editable task-contract Studio and a local report viewer, but does not run the automated testing backend; the entrant reports uploading the video; independent playback confirmation remains pending. |
 
