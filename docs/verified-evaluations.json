@@ -3,6 +3,12 @@
   "notes": "Historical measured runs; separate evaluation sets, not a pooled accuracy sample. Results link to original CI logs and artifacts.",
   "evaluations": [
     {
+      "title": "Naturally occurring upstream rename barriers",
+      "result": "Two pinned independently maintained TodoMVC implementations: original mouse rename succeeds, declared keyboard rename fails; comparison overlay restores both paths in 2/2 cases, with both completion control tasks passing before and after. Matched-state axe rule IDs unchanged. Automatic repair was unsupported in both; the comparison overlay was developer-authored.",
+      "scope": "No injected faults in original code; two implementations of one demonstration application, not production deployments. Known double-click editing limitation, not a novel discovery. Bounded Tab/Enter route; no exhaustive keyboard or assistive technology claim.",
+      "run": "https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49519356373"
+    },
+    {
       "title": "Adaptive local AI, two-page booking",
       "model": "qwen2.5:1.5b",
       "result": "2 of 2 control selections; zero fallback; original keyboard barrier detected; developer-provided comparison build passed both paths.",
