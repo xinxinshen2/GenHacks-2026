@@ -157,3 +157,21 @@ test('frozen model selector is revalidated across independent replay sessions',{
   }finally{await new Promise(r=>server.close(r));}
  }
 });
+
+
+test('double-click task contracts compare actual mouse gesture with keyboard activation',{timeout:45000},async()=>{
+ const server=createServer((req,res)=>{
+  const fixed=req.url==='/fixed';
+  res.end('<!doctype html><html lang="en"><head><title>Rename</title></head><body><main><h1>Rename</h1><span id="rename" '+(fixed?'role="button" tabindex="0"':'')+'>Rename item</span><p id="status">Pending</p></main><script>const r=document.querySelector("#rename"),s=document.querySelector("#status");r.ondblclick=()=>s.textContent="Renamed";'+(fixed?'r.onkeydown=e=>{if(e.key==="Enter")s.textContent="Renamed"};':'')+'</script></body></html>');
+ }).listen(0,'127.0.0.1');await once(server,'listening');
+ try{
+  const url='http://127.0.0.1:'+server.address().port;
+  const steps=[{label:'Rename item',selector:'#rename',kind:'activate',mouseAction:'double-click',key:'Enter',expect:{type:'text',selector:'#status',before:'Pending',equals:'Renamed'}}];
+  const r=await investigateJourney({url,afterUrl:url+'/fixed',steps});
+  assert.equal(r.before.outcome,'keyboard-barrier');
+  assert.equal(r.before.mouse.trace[0].action,'Mouse double-click');
+  assert.equal(r.after.outcome,'both-pass');
+  assert.equal(r.repair.verified,true);
+  assert.throws(()=>validateJourney({url,steps:[{...steps[0],mouseAction:'triple-click'}]}),/Mouse activation/);
+ }finally{await new Promise(r=>server.close(r));}
+});
