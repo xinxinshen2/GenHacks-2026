@@ -6,6 +6,8 @@ on:
     paths:
       - '.github/workflows/pages.yml'
       - 'build-showcase.mjs'
+      - 'build-real-showcase.mjs'
+      - 'docs/real-application-evidence.json'
       - 'verify-showcase.mjs'
       - 'public/interaction.html'
       - 'docs/verified-evaluations.json'
