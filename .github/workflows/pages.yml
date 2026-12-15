@@ -15,6 +15,7 @@ on:
       - 'public/studio.html'
       - 'build-demo.mjs'
       - 'journey.mjs'
+      - '.github/workflows/ai-challenge.yml'
 permissions:
   contents: read
   pages: write
@@ -47,6 +48,9 @@ jobs:
           path: results/showcase/
   deploy:
     needs: build
+    concurrency:
+      group: equalflow-pages-deployment
+      cancel-in-progress: false
     runs-on: ubuntu-24.04
     environment:
       name: github-pages
