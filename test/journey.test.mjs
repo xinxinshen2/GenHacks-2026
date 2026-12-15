@@ -91,7 +91,7 @@ test('explicit initial-state assertion prevents stale success and supports a rea
 });
 
 
-test('wrong AI target cannot certify coincidental success or trigger repair',{timeout:45000},async()=>{
+test('wrong AI target is blocked before action or replay and cannot trigger repair',{timeout:45000},async()=>{
  const server=createServer((req,res)=>{
   res.setHeader('Content-Type','text/html; charset=utf-8');
   const decoy=req.url==='/broken'?'<div role="button" id="bulk">Apply to all</div>':'<button id="bulk">Apply to all</button>';
@@ -104,10 +104,15 @@ test('wrong AI target cannot certify coincidental success or trigger repair',{ti
    const candidates=JSON.parse(JSON.parse(options.body).prompt.split('Observed controls: ')[1]);
    return {ok:true,json:async()=>({response:JSON.stringify({index:candidates.find(c=>c.label==='Apply to all').index})})};
   };
-  for(const [path,rawOutcome] of [['/','both-pass'],['/broken','keyboard-barrier']]){
+  for(const path of ['/','/broken']){
    const r=await investigateJourney({url:url+path,afterUrl:url,steps,planning:'adaptive',probeRepair:true},{model:'test-double',fetcher});
    assert.equal(r.before.mouse.selections[0].matchesReference,false);
-   assert.equal(r.before.rawOutcome,rawOutcome);
+   assert.equal(r.before.rawOutcome,'not-compared');
+   assert.equal(r.before.mouse.trace.length,0);
+   assert.equal(r.before.mouse.steps[0].observed,null);
+   assert.match(r.before.mouse.steps[0].reason,/blocked before execution/);
+   assert.equal(r.before.keyboard.skipped,true);
+   assert.equal(r.before.keyboard.trace.length,0);
    assert.equal(r.before.outcome,'inconclusive-planning-target');
    assert.equal(r.before.barrier,false);
    assert.equal(r.planning.strictCompletedWithoutFallback,false);
