@@ -18,6 +18,9 @@ for(let attempt=1;attempt<=15;attempt++){
   assert.equal(manifest.schemaVersion,1);
   const [home,interaction,evidence,fixture,custom,historical,studio,viewer,realPage,realData,domainData,sourceRepair,sourcePatch,license]=await Promise.all([read(''),read('interaction.html'),read('evidence.html'),read('benchmark.json',true),read('custom-summary.json',true),read('verified-evaluations.json',true),read('studio.html'),read('report.html'),read('real-apps.html'),read('real-apps.json',true),read('cross-domain.json',true),read('external-source.json',true),read('kards-verified.patch'),read('kards-LICENSE.txt')]);
   assert.match(home,/Every journey matters/);
+  assert.match(home,/One task\. Two input methods\. A verified patch\./);
+  assert.match(home,/A wrong AI choice does not become a wrong action\./);
+  assert.match(realPage,/id="verified-source-repair"/);
   assert.ok(home.includes('https://youtu.be/YcwBGM8wLw4'),'Published showcase must link to the current competition video');
   assert.ok(!home.includes('T0jx_ISLHcM'),'Retired video must not be linked from the showcase');
   assert.match(home,/Independent evidence and reproducibility/);
