@@ -10,6 +10,9 @@ try{
  const active=()=>page.evaluate(()=>document.activeElement.id);
  await page.goto(pathToFileURL(resolve('results/showcase/index.html')).href);
  await page.getByRole('heading',{name:'Independent evidence and reproducibility'}).waitFor();
+ await page.getByRole('heading',{name:'One task. Two input methods. A verified patch.'}).waitFor();
+ await page.getByRole('heading',{name:'A wrong AI choice does not become a wrong action.'}).waitFor();
+ assert.equal(await page.getByRole('link',{name:'See the verified source repair'}).getAttribute('href'),'real-apps.html#verified-source-repair');
  assert.equal(await page.getByRole('link',{name:'Watch the demo video'}).getAttribute('href'),'https://youtu.be/YcwBGM8wLw4');
  const index=JSON.parse(await readFile('docs/verified-evaluations.json','utf8'));
  assert.ok(index.evaluations.length>=3);
