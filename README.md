@@ -63,7 +63,7 @@ After `npm run benchmark:custom`, run `npm run build:demo` to produce `results/e
 
 ## Competition video preparation
 
-The `Record real browser demo` workflow records actual Playwright browser interactions, including the manual teaching example, local fixture investigation, source repair replay, Journey Studio and measured evidence. It produces a captioned MP4 review draft under three minutes if all assertions and encoding checks pass. The [140-second captioned MP4 competition recording](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49521051612/artifacts/16868894158) was generated successfully from real browser execution. It is silent. The entrant reports publishing the video on [YouTube](https://youtu.be/YcwBGM8wLw4); signed-out playback and embedding still require confirmation.
+The `Record real browser demo` workflow records actual Playwright browser interactions, including the manual teaching example, local fixture investigation, source repair replay, Journey Studio and measured evidence. It produces a captioned MP4 review draft under three minutes if all assertions and encoding checks pass. The [140-second captioned MP4 competition recording](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49521051612/artifacts/16868894158) was generated successfully from real browser execution. It is silent. The current competition video is the 113.52-second Judge Final Edition, combining the recorded source repair demonstration with enlarged operation views and measured AI guard evidence. The entrant reports publishing it on [YouTube](https://youtu.be/wuN4Oib62Ow); signed-out playback and embedding still require confirmation.
 
 ## Scope
 
