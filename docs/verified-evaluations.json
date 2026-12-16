@@ -3,6 +3,14 @@
   "notes": "Historical measured runs; separate evaluation sets, not a pooled accuracy sample. Results link to original CI logs and artifacts.",
   "evaluations": [
     {
+      "title": "Automatically generated Kards source repair",
+      "result": "The original rename task has a keyboard barrier. A deterministic AST-mapped source candidate restores both paths, preserves the create-card control, produces no new initial-page axe findings, and passes git apply --check. Original tracked files and source hashes remain unchanged. The separate trusted-only activation negative test rejects the candidate.",
+      "scope": "One pinned upstream static Kanban app and one narrow JavaScript source transformation. The verified patch is not deployed upstream, no general framework or WCAG guarantee, and no human productivity measurements.",
+      "run": "https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49755785897",
+      "source": "https://github.com/waterrmalann/kards",
+      "revision": "790b31b83b1de6a60d266ade7927e55f65006ee4"
+    },
+    {
       "title": "Cross-domain original application study",
       "result": "6/6 predeclared outcomes across three pinned static demo applications: shopping cart add/quantity, calendar open/create, and Kanban create all pass both paths; Kanban rename has an existing keyboard barrier, and the developer comparison restores both paths.",
       "scope": "Five positive controls and one naturally occurring barrier. No injected faults, production use, new-defect novelty or exhaustive keyboard support claim. The automatic probe is unsupported; the overlay is developer-authored.",
