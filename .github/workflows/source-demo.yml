@@ -1,0 +1,57 @@
+name: Record verified source repair demonstration
+on:
+  workflow_dispatch:
+  push:
+    branches: [source-repair-demo]
+    paths:
+      - '.github/workflows/source-demo.yml'
+      - 'record-source-repair.mjs'
+permissions:
+  contents: read
+jobs:
+  recording:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts
+      - run: npx playwright install --with-deps chromium
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg espeak-ng
+      - name: Reproduce generated patch on original upstream source
+        run: |
+          mkdir -p third-party
+          git clone https://github.com/waterrmalann/kards.git third-party/kanban
+          git -C third-party/kanban checkout --detach 790b31b83b1de6a60d266ade7927e55f65006ee4
+          node external-source-benchmark.mjs
+      - run: npm run benchmark
+      - run: npm run benchmark:custom
+      - run: npm run build:demo
+      - run: node build-showcase.mjs
+      - run: node record-source-repair.mjs
+      - name: Synchronize optional offline narration with recorded scenes
+        run: python3 narrate-source-demo.py
+      - name: Verify final video duration and streams
+        run: |
+          ffprobe -v error -show_streams -show_format -of json results/source-demo/EqualFlow-Source-Repair-Demo.mp4 > results/source-demo/video-info.json
+          python3 - <<'PY'
+          import json
+          d=json.load(open('results/source-demo/video-info.json'))
+          assert 0<float(d['format']['duration'])<=180
+          assert {s['codec_type'] for s in d['streams']} >= {'video','audio'}
+          print('Verified duration',d['format']['duration'])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: source-repair-demo
+          path: |
+            results/source-demo/EqualFlow-Source-Repair-Demo.mp4
+            results/source-demo/timeline.json
+            results/source-demo/transcript.txt
+            results/source-demo/captions.srt
+            results/source-demo/video-info.json
