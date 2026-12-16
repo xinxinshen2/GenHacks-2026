@@ -21,7 +21,8 @@ for(let attempt=1;attempt<=15;attempt++){
   assert.match(home,/One task\. Two input methods\. A verified patch\./);
   assert.match(home,/A wrong AI choice does not become a wrong action\./);
   assert.match(realPage,/id="verified-source-repair"/);
-  assert.ok(home.includes('https://youtu.be/YcwBGM8wLw4'),'Published showcase must link to the current competition video');
+  assert.ok(home.includes('https://youtu.be/wuN4Oib62Ow'),'Published showcase must link to the current competition video');
+  assert.ok(!home.includes('YcwBGM8wLw4'),'Previous competition video must not appear');
   assert.ok(!home.includes('T0jx_ISLHcM'),'Retired video must not be linked from the showcase');
   assert.match(home,/Independent evidence and reproducibility/);
   assert.match(interaction,/Experience the barrier yourself/);
