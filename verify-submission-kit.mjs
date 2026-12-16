@@ -38,7 +38,7 @@ async function walk(dir,prefix=''){
 }
 await walk(root);
 assert.deepEqual(actual.sort(),[...entries.keys()].sort());
-for(const required of ['START-HERE.md','source.zip','submission-draft.md','fixture-benchmark.json','custom-summary.json','custom-evidence.json','showcase-quality.json','showcase/index.html','showcase/studio.html','showcase/report.html','showcase/real-apps.html','showcase/real-apps.json','showcase/cross-domain.json','showcase/external-source.json','showcase/kards-verified.patch','showcase/kards-LICENSE.txt','component-summary.json','component-evidence.json','ci-suite-summary.json','ci-suite-junit.xml','showcase/build.json','offline-evidence.html','historical-evidence-index.json'])assert.ok(entries.has(required),'Missing release item: '+required);
+for(const required of ['START-HERE.md','source.zip','submission-draft.md','devpost-final.md','fixture-benchmark.json','custom-summary.json','custom-evidence.json','showcase-quality.json','showcase/index.html','showcase/studio.html','showcase/report.html','showcase/real-apps.html','showcase/real-apps.json','showcase/cross-domain.json','showcase/external-source.json','showcase/kards-verified.patch','showcase/kards-LICENSE.txt','component-summary.json','component-evidence.json','ci-suite-summary.json','ci-suite-junit.xml','showcase/build.json','offline-evidence.html','historical-evidence-index.json'])assert.ok(entries.has(required),'Missing release item: '+required);
 const expectedSource=execFileSync('git',['archive','--format=zip','--prefix=EqualFlow/',revision],{maxBuffer:64*1024*1024});
 assert.equal(hash(expectedSource),entries.get('source.zip').sha256,'Source archive differs from exact Git revision');
 const json=async name=>JSON.parse(await readFile(join(root,name),'utf8'));
