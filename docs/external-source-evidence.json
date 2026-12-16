@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "provenance": {
+    "run": "https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49755785897",
+    "artifact": "https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49755785897/artifacts/16978556351",
+    "revision": "b426aeb93c4d66acf7063ff9a36fda6820f9b621",
+    "patchSha256": "52133bcce5fbfc6fad761a9ffa1f00ab8dd798552b138bf4c4f1cebee8d7c25c"
+  },
+  "summary": {
+    "upstream": "https://github.com/waterrmalann/kards",
+    "revision": "790b31b83b1de6a60d266ade7927e55f65006ee4",
+    "license": "MIT",
+    "schemaVersion": 1,
+    "sourceFile": "js/main.js",
+    "originalSha256": "2e4b6b89d4021f8efae7162e4a7f4f6ebb3b6ebfd903e06fa1b9f653391dcb81",
+    "candidateSha256": "99971691c14b77b9a0d696d008b668ec086bacaab08c69a936789187c1a5bf83",
+    "status": "verified",
+    "operation": "literal-dom-activation-source-bridge",
+    "reason": "Original barrier reproduced; candidate passed both paths, declared control replays and initial-page axe-delta gate",
+    "gesture": "click",
+    "target": "h2.card-title:text-is(\"EqualFlow validation\")",
+    "originalOutcome": "keyboard-barrier",
+    "comparisonOutcome": "both-pass",
+    "repairVerified": true,
+    "mouseRegression": false,
+    "controlResults": [
+      {
+        "title": "Kards / create card",
+        "original": "both-pass",
+        "comparison": "both-pass",
+        "passed": true,
+        "newInitialAxeFindings": []
+      }
+    ],
+    "newInitialAxeFindings": [],
+    "acceptedPatch": "verified.patch",
+    "limitations": [
+      "Constrained literal JavaScript DOM creation and existing click/double-click handler mapping only. Not an arbitrary framework or production repair agent.",
+      "The application source is not overwritten. A separate loopback server serves only the candidate script in place of its original.",
+      "All selected task transitions and controls are browser-replayed, not full WCAG certification. The initial-page axe check is not a complete regression audit.",
+      "The existing handler must accept programmatic activation; rejected candidates are retained as evidence, never exported as verified patches.",
+      "No human productivity or deployment-impact study is claimed."
+    ],
+    "originalUnchanged": true,
+    "gitApplyCheck": true,
+    "trackedFilesUnchanged": true
+  }
+}
