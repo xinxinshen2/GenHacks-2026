@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 const base=new URL(process.env.PAGE_URL||'https://xinxinshen2.github.io/GenHacks-2026/');
 if(base.protocol!=='https:'||base.hostname!=='xinxinshen2.github.io')throw Error('Unexpected Pages origin');
 const expected=process.env.GITHUB_SHA;
@@ -15,7 +16,7 @@ for(let attempt=1;attempt<=15;attempt++){
   const manifest=await read('build.json',true);
   if(expected)assert.equal(manifest.revision,expected,'Published build must match workflow commit');
   assert.equal(manifest.schemaVersion,1);
-  const [home,interaction,evidence,fixture,custom,historical,studio,viewer,realPage,realData,domainData]=await Promise.all([read(''),read('interaction.html'),read('evidence.html'),read('benchmark.json',true),read('custom-summary.json',true),read('verified-evaluations.json',true),read('studio.html'),read('report.html'),read('real-apps.html'),read('real-apps.json',true),read('cross-domain.json',true)]);
+  const [home,interaction,evidence,fixture,custom,historical,studio,viewer,realPage,realData,domainData,sourceRepair,sourcePatch,license]=await Promise.all([read(''),read('interaction.html'),read('evidence.html'),read('benchmark.json',true),read('custom-summary.json',true),read('verified-evaluations.json',true),read('studio.html'),read('report.html'),read('real-apps.html'),read('real-apps.json',true),read('cross-domain.json',true),read('external-source.json',true),read('kards-verified.patch'),read('kards-LICENSE.txt')]);
   assert.match(home,/Every journey matters/);
   assert.ok(home.includes('https://youtu.be/YcwBGM8wLw4'),'Published showcase must link to the current competition video');
   assert.ok(!home.includes('T0jx_ISLHcM'),'Retired video must not be linked from the showcase');
@@ -28,10 +29,14 @@ for(let attempt=1;attempt<=15;attempt++){
   assert.equal(realData.summary.verified,2);
   assert.equal(realData.summary.caseCount,2);
   assert.match(realPage,/Cross-domain task study/);assert.equal(domainData.summary.expectationsMet,6);assert.equal(domainData.summary.applications,3);
+  assert.match(realPage,/From a real barrier to a verified patch/);
+  assert.equal(sourceRepair.summary.status,'verified');assert.equal(sourceRepair.summary.gitApplyCheck,true);
+  assert.equal(createHash('sha256').update(sourcePatch).digest('hex'),sourceRepair.provenance.patchSha256);
+  assert.match(license,/MIT License/);
   assert.equal(fixture.fixtureCount,manifest.fixtureCases);
   assert.equal(custom.caseCount,manifest.customCases);
   assert.ok(historical.evaluations.length>=3);
-  console.log(JSON.stringify({publicUrl:base.href,revision:manifest.revision,verifiedAssets:12,fixtureCases:manifest.fixtureCases,customCases:manifest.customCases},null,2));
+  console.log(JSON.stringify({publicUrl:base.href,revision:manifest.revision,verifiedAssets:15,fixtureCases:manifest.fixtureCases,customCases:manifest.customCases},null,2));
   process.exit(0);
  }catch(e){last=e;console.warn('Public check attempt '+attempt+': '+e.message);if(attempt<15)await new Promise(r=>setTimeout(r,4000));}
 }
