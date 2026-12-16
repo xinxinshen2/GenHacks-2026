@@ -19,6 +19,10 @@ try{
  await page.getByRole('heading',{name:'One task. Two input methods. Different outcomes.'}).waitFor();
  assert.equal(await page.getByRole('table').count(),3);
  await page.getByRole('heading',{name:'Cross-domain task study'}).waitFor();
+ await page.getByRole('heading',{name:'From a real barrier to a verified patch'}).waitFor();
+ assert.equal(await page.getByRole('link',{name:'Download verified Git patch'}).getAttribute('href'),'kards-verified.patch');
+ await page.getByText('Inspect generated source difference',{exact:true}).click();
+ assert.ok(await page.getByText(/diff --git a\/js\/main\.js/).count());
  assert.ok(await page.getByText(/6 \/ 6 predeclared outcomes matched/).count());
  assert.equal(await page.getByRole('link',{name:'Pinned unmodified source'}).count(),2);
  assert.equal(await page.getByText('2 / 2 verified comparison cases',{exact:true}).count(),1);
