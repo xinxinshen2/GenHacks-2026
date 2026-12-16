@@ -14,7 +14,8 @@
     "build:demo": "node build-demo.mjs",
     "benchmark:upstream": "node upstream-benchmark.mjs",
     "audit:suite": "node suite-audit.mjs",
-    "benchmark:real": "node real-application-benchmark.mjs"
+    "benchmark:real": "node real-application-benchmark.mjs",
+    "repair:source": "node external-source-audit.mjs"
   },
   "engines": {
     "node": ">=20"
@@ -22,6 +23,7 @@
   "dependencies": {
     "axe-core": "^4.10.3",
     "express": "^4.21.2",
-    "playwright": "^1.51.1"
+    "playwright": "^1.51.1",
+    "acorn": "8.15.0"
   }
 }
