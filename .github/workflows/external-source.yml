@@ -1,0 +1,37 @@
+name: Verified external source repair
+on:
+  workflow_dispatch:
+  push:
+    branches: [verified-source-repair]
+    paths:
+      - 'external-source-*.mjs'
+      - '.github/workflows/external-source.yml'
+      - 'package.json'
+permissions:
+  contents: read
+concurrency:
+  group: external-source-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  evaluate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts
+      - run: npx playwright install --with-deps chromium
+      - name: Obtain pinned upstream Kards source
+        run: |
+          mkdir -p third-party
+          git clone https://github.com/waterrmalann/kards.git third-party/kanban
+          git -C third-party/kanban checkout --detach 790b31b83b1de6a60d266ade7927e55f65006ee4
+      - run: node --test test/external-source-repair.test.mjs
+      - run: node external-source-benchmark.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: external-source-repair-evidence
+          path: results/external-source/
