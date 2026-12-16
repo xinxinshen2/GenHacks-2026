@@ -77,7 +77,7 @@ Evaluate more production-representative independently authored applications and 
 
 - Source: https://github.com/xinxinshen2/GenHacks-2026
 - Public judge showcase: https://xinxinshen2.github.io/GenHacks-2026/ ([successful deployment](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49301939037)).
-- Demonstration video: https://youtu.be/YcwBGM8wLw4 (uploaded and published according to the entrant; signed-out playback and embedding still require confirmation).
+- Final Judge Edition demonstration video (113.52 seconds): https://youtu.be/wuN4Oib62Ow (uploaded and published according to the entrant; signed-out playback and embedding still require confirmation).
 - Live browser test service: local-only until a separate safe hosting configuration is verified.
 - Confirm competition eligibility, track, submission deadline, AI disclosure requirements and third-party license obligations using current official rules.
 - Disclose ChatGPT-assisted development and distinguish optional model outputs from execution evidence.
