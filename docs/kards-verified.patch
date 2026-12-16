@@ -1,0 +1,20 @@
+diff --git a/js/main.js b/js/main.js
+--- a/js/main.js
++++ b/js/main.js
+@@ -395,6 +395,16 @@
+             });
+             _input.focus();
+         });
++        // EqualFlow candidate: expose the existing activation handler to keyboard users.
++        _newCardHeaderTitle.tabIndex = 0;
++        _newCardHeaderTitle.setAttribute("role", "button");
++        _newCardHeaderTitle.addEventListener("keydown", (event) => {
++            if (event.defaultPrevented || event.repeat || event.target !== _newCardHeaderTitle) return;
++            if (event.key === "Enter" || event.key === " ") {
++                event.preventDefault();
++                _newCardHeaderTitle.click();
++            }
++        });
+ 
+         // Hamburger menu icon next to card title to enter card's context menu.
+         // *Feature not complete yet.*
