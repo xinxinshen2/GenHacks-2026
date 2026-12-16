@@ -1,0 +1,80 @@
+{
+  "root": "third-party/kanban",
+  "sourceFile": "js/main.js",
+  "journey": {
+    "title": "Kards / rename existing card",
+    "tabLimit": 100,
+    "steps": [
+      {
+        "label": "Create card",
+        "selector": "#add-card-text",
+        "kind": "text",
+        "value": "EqualFlow validation",
+        "commitKey": "Enter",
+        "expect": {
+          "type": "visible",
+          "selector": "h2.card-title:text-is(\"EqualFlow validation\")",
+          "before": false,
+          "equals": true
+        }
+      },
+      {
+        "label": "Open card rename field",
+        "selector": "h2.card-title:text-is(\"EqualFlow validation\")",
+        "kind": "activate",
+        "key": "Enter",
+        "expect": {
+          "type": "visible",
+          "selector": "input.card-title",
+          "before": false,
+          "equals": true
+        }
+      },
+      {
+        "label": "Change card title",
+        "selector": "input.card-title",
+        "kind": "text",
+        "value": "EqualFlow reviewed",
+        "expect": {
+          "type": "value",
+          "selector": "input.card-title",
+          "before": "EqualFlow validation",
+          "equals": "EqualFlow reviewed"
+        }
+      },
+      {
+        "label": "Leave editor and save title",
+        "selector": "#add-card-text",
+        "kind": "text",
+        "value": "",
+        "expect": {
+          "type": "visible",
+          "selector": "h2.card-title:text-is(\"EqualFlow reviewed\")",
+          "before": false,
+          "equals": true
+        }
+      }
+    ]
+  },
+  "controls": [
+    {
+      "title": "Kards / create card",
+      "tabLimit": 100,
+      "steps": [
+        {
+          "label": "Create card",
+          "selector": "#add-card-text",
+          "kind": "text",
+          "value": "EqualFlow validation",
+          "commitKey": "Enter",
+          "expect": {
+            "type": "visible",
+            "selector": "h2.card-title:text-is(\"EqualFlow validation\")",
+            "before": false,
+            "equals": true
+          }
+        }
+      ]
+    }
+  ]
+}
