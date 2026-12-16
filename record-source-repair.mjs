@@ -12,8 +12,10 @@ const summary=JSON.parse(await readFile('results/external-source/upstream-summar
 const proof=JSON.parse(await readFile('results/external-source/evidence.json','utf8'));
 const diff=await readFile('results/external-source/verified.patch','utf8');
 assert.equal(summary.status,'verified');assert.equal(summary.gitApplyCheck,true);
-await cp(original,corrected,{recursive:true,filter:p=>!p.endsWith('/.git')});
-execFileSync('git',['apply',resolve('results/external-source/verified.patch')],{cwd:corrected});
+execFileSync('git',['clone','--no-hardlinks',original,corrected],{stdio:'inherit'});
+execFileSync('git',['-C',corrected,'checkout','--detach',summary.revision],{stdio:'inherit'});
+execFileSync('git',['-C',corrected,'apply','--check',resolve('results/external-source/verified.patch')]);
+execFileSync('git',['-C',corrected,'apply',resolve('results/external-source/verified.patch')]);
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 assert.equal(hash(await readFile(resolve(corrected,summary.sourceFile))),summary.candidateSha256);
 async function serve(root){
