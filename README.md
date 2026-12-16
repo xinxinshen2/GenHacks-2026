@@ -133,3 +133,15 @@ The independent review identified four boundary cases. Permanent real-browser re
 ## Cross-domain application evidence
 
 A separate [measured run](https://github.com/xinxinshen2/GenHacks-2026/actions/runs/49640320199) evaluated six predeclared task contracts across three fixed-revision open-source demo applications. Five controls passed both paths, and the existing Kards heading-based rename editor blocked the keyboard route. A separately served developer overlay restored the rename and preserved the create control. The automatic repair probe was unsupported. All six outcomes matched the expected task classifications; original tracked source was unmodified. This complements the earlier TodoMVC study without implying production impact. See docs/cross-domain-evidence.json for exact hashes, URLs and limitations.
+
+## Experimental verified external JavaScript source repair
+
+For authorized, disposable static JavaScript applications, the local `repair:source` command derives a constrained source candidate from a measured mouse-success/keyboard-failure task. It parses the selected classic JavaScript file with Acorn and looks for one literal DOM creation site, matching tag/class and existing click or double-click handler. Ambiguous mappings, existing keyboard handlers, unsupported elements, and unproven barriers are rejected. The task and optional control contracts must contain explicit distinct preconditions. The command serves the candidate script in a separate loopback build, replays mouse and keyboard tasks and controls, and checks for new initial-page axe findings. Only a passing candidate produces `verified.patch`; rejected candidates are labeled separately. The original application files are never overwritten. This is a narrow deterministic source transformation, not a general AI source editing system, WCAG certification, or deployed repair.
+
+Example configuration: `examples/source-audit.json`. Install dependencies, obtain the authorized original app into the configured local directory, then run:
+
+```sh
+npm run repair:source -- examples/source-audit.json results/my-source-audit
+```
+
+The output directory must be new/empty and outside the original application tree. Review a successful patch manually, including semantics, visible focus and other interaction states. The workflow `Verified external source repair` checks the original Kards revision and retains the actual candidate, replay, original-file hashes and patch applicability. Inspect the measured run before making results claims. The local browser runner is not a security sandbox for untrusted source.
