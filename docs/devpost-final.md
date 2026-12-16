@@ -29,6 +29,7 @@ The hardest problem was separating a real task barrier from a model mistake, sta
 Task completion and rule-based accessibility audits are complementary. These controlled and exploratory results are not a pooled accuracy estimate or WCAG certification. Source repair supports a narrow JavaScript pattern, not arbitrary frameworks; no upstream patch is deployed. Next steps are real-user validation, broader keyboard navigation and production-representative evaluation. No human usability or productivity study has been conducted.
 
 ## Links and disclosure
+- [Final demonstration video (113.52 seconds)](https://youtu.be/wuN4Oib62Ow)
 - [Live judge showcase](https://xinxinshen2.github.io/GenHacks-2026/)
 - [Verified upstream repair and patch](https://xinxinshen2.github.io/GenHacks-2026/real-apps.html#verified-source-repair)
 - [Public source and reproducibility](https://github.com/xinxinshen2/GenHacks-2026)
