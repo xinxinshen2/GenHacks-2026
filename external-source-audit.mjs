@@ -15,12 +15,13 @@ export function unifiedDiff(path,original,patched){
  const a=original.split('\n'),b=patched.split('\n');
  const aFinal=a.at(-1)==='',bFinal=b.at(-1)==='';
  if(aFinal)a.pop();if(bFinal)b.pop();
- if(!aFinal||!bFinal)fail('Diff export requires a newline-terminated file');
+ const equal=(i,j)=>a[i]===b[j]&&(i!==a.length-1||aFinal)===(j!==b.length-1||bFinal);
  let prefix=0,suffix=0;
- while(prefix<a.length&&prefix<b.length&&a[prefix]===b[prefix])prefix++;
- while(suffix<a.length-prefix&&suffix<b.length-prefix&&a[a.length-1-suffix]===b[b.length-1-suffix])suffix++;
+ while(prefix<a.length&&prefix<b.length&&equal(prefix,prefix))prefix++;
+ while(suffix<a.length-prefix&&suffix<b.length-prefix&&equal(a.length-1-suffix,b.length-1-suffix))suffix++;
  const start=Math.max(0,prefix-3),endA=a.length-suffix,endB=b.length-suffix,tail=Math.min(3,suffix);
- const body=[...a.slice(start,prefix).map(x=>' '+x),...a.slice(prefix,endA).map(x=>'-'+x),...b.slice(prefix,endB).map(x=>'+'+x),...a.slice(endA,endA+tail).map(x=>' '+x)];
+ const chunk=(lines,final,from,to,mark)=>lines.slice(from,to).flatMap((x,i)=>[mark+x,...(!final&&from+i===lines.length-1?['\\ No newline at end of file']:[])]);
+ const body=[...chunk(a,aFinal,start,prefix,' '),...chunk(a,aFinal,prefix,endA,'-'),...chunk(b,bFinal,prefix,endB,'+'),...chunk(a,aFinal,endA,endA+tail,' ')];
  return ['diff --git a/'+path+' b/'+path,'--- a/'+path,'+++ b/'+path,'@@ -'+(start+1)+','+(endA+tail-start)+' +'+(start+1)+','+(endB+tail-start)+' @@',...body,''].join('\n');
 }
 async function serve(root,path,patched=null){
