@@ -46,9 +46,10 @@ try{
  }
  const title='EqualFlow validation',updated='EqualFlow reviewed';
  const heading=()=>p.locator('h2.card-title').filter({hasText:title});
- async function create(){
+ async function create(keyboard=false){
   const input=p.locator('#add-card-text');await input.waitFor();
-  await input.click();await input.fill(title);await input.press('Enter');
+  if(keyboard){assert.ok(await reach(input,100)>=0);await p.keyboard.type(title);await p.keyboard.press('Enter');}
+  else{await input.click();await input.fill(title);await input.press('Enter');}
   await heading().waitFor({state:'visible'});
  }
  async function reach(locator,max){
@@ -69,7 +70,7 @@ try{
  await p.locator('input.card-title').fill(updated);await p.locator('#add-card-text').click();
  await p.locator('h2.card-title').filter({hasText:updated}).waitFor();
  await say('A mouse user can open the card title editor, rename the card, and save the new title.',6500);
- await fresh(a.url);await create();
+ await fresh(a.url);await create(true);
  const originalTabs=await reach(heading(),100);assert.equal(originalTabs,-1);
  await say('The original keyboard path cannot reach the title within one hundred forward Tab presses. The same task fails.',7500);
  await p.goto(show.url+'/report.html');
@@ -87,11 +88,11 @@ try{
   section.append(h,desc,pre);document.body.replaceChildren(section);
  },{diff,summary});
  await say('A constrained JavaScript parser finds the unique control creation site and existing activation handler. EqualFlow generates this source difference automatically.',9000);
- await fresh(b.url);await create();
+ await fresh(b.url);await create(true);
  const patchedTabs=await reach(heading(),100);assert.ok(patchedTabs>=0);
  await p.keyboard.press('Enter');await p.locator('input.card-title').waitFor();
  await say('The separate build now exposes the title to the keyboard. Enter opens the same real editor.',6500);
- await p.keyboard.press('ControlOrMeta+a');await p.keyboard.type(updated);await reach(p.locator('#add-card-text'),100);
+ await p.keyboard.press('ControlOrMeta+a');await p.keyboard.type(updated);assert.ok(await reach(p.locator('#add-card-text'),100)>=0);
  await p.locator('h2.card-title').filter({hasText:updated}).waitFor();
  await say('The keyboard user completes the rename. The source candidate is accepted only after independent mouse and keyboard replay and a passing create-card control.',8500);
  await p.goto(show.url+'/report.html');
